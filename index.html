@@ -59,6 +59,14 @@ html[data-motion=theme]::view-transition{pointer-events:none}
 
 /* Search stays within the visible area above the software keyboard. */
 dialog.search-picker{position:fixed;inset:auto;margin:0;top:var(--picker-top,8px);left:var(--picker-left,8px);width:var(--picker-width,calc(100% - 16px));height:var(--picker-height,calc(100dvh - 16px));max-width:none;max-height:none;border:1px solid var(--line);border-radius:20px;animation:none;overflow:hidden}
+/* Only composited opacity/transform move; viewport sizing and blur stay fixed. */
+#stationDialog{transform-origin:50% 0}
+#stationDialog[data-picker-motion=opening]::backdrop{animation:picker-backdrop-in 320ms ease-out both}
+#stationDialog[data-picker-motion=closing]::backdrop{animation:picker-backdrop-out 180ms ease-in both}
+#stationDialog[data-picker-motion=closing] .dialog-shell{pointer-events:none}
+@keyframes picker-backdrop-in{from{opacity:0}to{opacity:1}}
+@keyframes picker-backdrop-out{from{opacity:var(--picker-backdrop-start,1)}to{opacity:0}}
+@media(prefers-reduced-motion:reduce){#stationDialog::backdrop{animation:none!important}}
 .search-picker .dialog-shell{height:100%;max-height:none;min-height:0;padding-bottom:0;overflow:hidden}
 .search-picker .dialog-head,.search-picker .search-wrap,.search-picker .bus-search,.search-picker .bus-filters,.search-picker .bus-load-status{flex-shrink:0}
 .search-picker .dialog-head{padding:16px 18px 12px}
@@ -429,13 +437,48 @@ const AtelierMotion=(()=>{
 </script>
 <script>'use strict';
 const SearchPicker=(()=>{
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)'),motions=new Map(),bound=new WeakSet();
+ const ease='cubic-bezier(.22,1,.36,1)';
  let frame=0;
  function geometry(view){const gap=8,width=Math.max(0,Math.min(580,view.width-gap*2)),height=Math.max(0,Math.min(720,view.height-gap*2));return {left:view.left+(view.width-width)/2,top:view.top+gap,width,height};}
- function fit(){frame=0;const v=window.visualViewport,g=geometry({width:v?.width||innerWidth,height:v?.height||innerHeight,left:v?.offsetLeft||0,top:v?.offsetTop||0});document.querySelectorAll('dialog.search-picker[open]').forEach(d=>{for(const key of ['top','left','width','height'])d.style.setProperty('--picker-'+key,g[key]+'px');d.classList.toggle('picker-compact',g.height<460);});}
+ function fit(){frame=0;const v=window.visualViewport,g=geometry({width:v?.width||innerWidth,height:v?.height||innerHeight,left:v?.offsetLeft||0,top:v?.offsetTop||0});document.querySelectorAll('dialog.search-picker[open]').forEach(d=>{if(d.dataset.pickerMotion==='closing')return;for(const key of ['top','left','width','height'])d.style.setProperty('--picker-'+key,g[key]+'px');d.classList.toggle('picker-compact',g.height<460);});}
  function schedule(){if(!frame)frame=requestAnimationFrame(fit);}
  window.visualViewport?.addEventListener('resize',schedule);window.visualViewport?.addEventListener('scroll',schedule);window.addEventListener('resize',schedule);
- function open(dialog,input){dialog.classList.add('search-picker');dialog.showModal();fit();input.focus({preventScroll:true});schedule();}
- function close(dialog){if(dialog.contains(document.activeElement))document.activeElement.blur();dialog.close();}
+ function clearMotion(dialog){const state=motions.get(dialog);motions.delete(dialog);if(state)state.animations.forEach(a=>a.cancel());delete dialog.dataset.pickerMotion;dialog.style.removeProperty('--picker-backdrop-start');}
+ function nativeClose(dialog){if(dialog.contains(document.activeElement))document.activeElement.blur();if(dialog.open)dialog.close();clearMotion(dialog);}
+ function canAnimate(dialog){return dialog.id==='stationDialog'&&dialog.animate&&!reduced.matches&&!document.hidden;}
+ function bind(dialog){if(bound.has(dialog))return;bound.add(dialog);dialog.addEventListener('cancel',event=>{event.preventDefault();close(dialog);});dialog.addEventListener('close',()=>{if(!dialog.open)clearMotion(dialog);});}
+ function play(dialog,phase,frames,options){
+  const state={animations:[]};motions.set(dialog,state);dialog.dataset.pickerMotion=phase;
+  function add(element,keyframes,settings){if(element)state.animations.push(element.animate(keyframes,{easing:ease,fill:'both',...settings}));}
+  try{
+   add(dialog,frames,options);
+   // Animate the fixed header and list once on opening, never while typing.
+   if(phase==='opening'){
+    for(const [selector,delay] of [['.dialog-head',30],['.search-wrap',55],['.line-filter',75],['.station-list',90]])add(dialog.querySelector(selector),[{opacity:0,transform:'translateY(7px)'},{opacity:1,transform:'translateY(0)'}],{duration:300,delay});
+   }
+  }catch{if(phase==='closing')nativeClose(dialog);else clearMotion(dialog);return;}
+  Promise.all(state.animations.map(a=>a.finished.catch(()=>{}))).then(()=>{if(motions.get(dialog)!==state)return;if(phase==='closing')nativeClose(dialog);else clearMotion(dialog);});
+ }
+ function open(dialog,input){
+  const resuming=dialog.open&&dialog.dataset.pickerMotion==='closing',start=resuming?getComputedStyle(dialog):null;
+  const first={opacity:start?.opacity||0,transform:start?.transform||'translateY(18px) scale(.985)'};
+  clearMotion(dialog);bind(dialog);dialog.classList.add('search-picker');if(!dialog.open)dialog.showModal();fit();
+  // Keep focus inside the original tap so mobile keyboards can open reliably.
+  input.focus({preventScroll:true});schedule();
+  if(canAnimate(dialog))play(dialog,'opening',[first,{opacity:1,transform:'translateY(0) scale(1)'}],{duration:420});
+ }
+ function close(dialog){
+  if(!dialog.open){clearMotion(dialog);return;}if(dialog.dataset.pickerMotion==='closing')return;
+  if(!canAnimate(dialog)){nativeClose(dialog);return;}
+  const style=getComputedStyle(dialog),first={opacity:style.opacity,transform:style.transform};
+  const backdrop=getComputedStyle(dialog,'::backdrop').opacity;
+  clearMotion(dialog);dialog.style.setProperty('--picker-backdrop-start',backdrop);
+  // Keep geometry and keyboard focus stable until the short exit has finished.
+  play(dialog,'closing',[first,{opacity:0,transform:'translateY(10px) scale(.988)'}],{duration:180,easing:'cubic-bezier(.4,0,1,1)'});
+ }
+ function finish(){for(const state of motions.values())for(const a of state.animations)try{a.finish();}catch{}}
+ reduced.addEventListener('change',()=>{if(reduced.matches)finish();});document.addEventListener('visibilitychange',()=>{if(document.hidden)finish();});
  return {open,close,geometry};
 })();
 </script>
@@ -460,8 +503,9 @@ const SearchPicker=(()=>{
  let themeIntent=document.documentElement.dataset.theme;
  $('themeButton').onclick=()=>{themeIntent=themeIntent==='dark'?'light':'dark';const next=themeIntent;AtelierMotion.theme(()=>setTheme(next),next==='dark');};
  $('aboutButton').innerHTML=icon('info');$('swapButton').innerHTML=icon('swap');$('formIcon').innerHTML=icon('route');$('searchIcon').innerHTML=icon('search');$('asideIcon').innerHTML=icon('info');$('dialogSearchIcon').innerHTML=icon('search');
- document.querySelectorAll('.close-dialog').forEach(b=>{b.innerHTML=icon('close');b.onclick=()=>b.closest('dialog').close();});
- [$('stationDialog'),$('aboutDialog')].forEach(d=>d.addEventListener('click',ev=>{if(ev.target===d){const r=d.getBoundingClientRect();if(ev.clientX<r.left||ev.clientX>r.right||ev.clientY<r.top||ev.clientY>r.bottom)d.close();}}));
+ const closeDialog=d=>d.classList.contains('search-picker')?SearchPicker.close(d):d.close();
+ document.querySelectorAll('.close-dialog').forEach(b=>{b.innerHTML=icon('close');b.onclick=()=>closeDialog(b.closest('dialog'));});
+ [$('stationDialog'),$('aboutDialog')].forEach(d=>d.addEventListener('click',ev=>{if(ev.target===d){const r=d.getBoundingClientRect();if(ev.clientX<r.left||ev.clientX>r.right||ev.clientY<r.top||ev.clientY>r.bottom)closeDialog(d);}}));
  $('aboutButton').onclick=$('sourceButton').onclick=()=>$('aboutDialog').showModal();
  function toast(message){$('toast').textContent=message;$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,3500);}
  function updateFields(){for(const [key,id]of[['from',from],['to',to]]){const s=C.station(id);$(key+'Name').textContent=s.name;$(key+'En').textContent=s.nameEN;$(key+'Button').setAttribute('aria-label',(key==='from'?'出發站：':'到達站：')+s.name+'，按下更改');}$('formError').hidden=true;}
