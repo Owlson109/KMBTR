@@ -1,5 +1,5 @@
 'use strict';
-const PREFIX='kmbtr-shell-',CACHE=PREFIX+'423d07d9323d';
+const PREFIX='kmbtr-shell-',CACHE=PREFIX+'d0bd06aae5cf';
 const ASSETS=['./','./index.html','./manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png','./icons/maskable-512.png','./icons/apple-touch-icon.png'];
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS))));
 self.addEventListener('activate',event=>event.waitUntil((async()=>{for(const key of await caches.keys())if(key.startsWith(PREFIX)&&key!==CACHE)await caches.delete(key);await self.clients.claim();})()));

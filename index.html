@@ -80,9 +80,68 @@ dialog.search-picker{position:fixed;inset:auto;margin:0;top:var(--picker-top,8px
 .bus-open-routes>span:last-child{min-width:0;overflow-wrap:anywhere}
 @media(max-width:380px){.search-picker .station-list{grid-template-columns:1fr}.search-picker .dialog-head h2{font-size:18px}}
 
+/* Clear faces, a shallow optical blur, and a raised reflective lip. Typography
+   stays in the DOM at display density; nested controls do not add blur layers. */
+:root{--glass-fill:rgba(250,255,252,.26);--glass-shine:rgba(255,255,255,.40);--glass-edge:rgba(255,255,255,.75);--glass-shadow:0 16px 42px rgba(33,60,53,.07),0 2px 5px rgba(33,60,53,.035);--glass-inner:rgba(248,255,250,.24);--glass-line:rgba(53,87,70,.17);--glass-primary:rgba(130,172,150,.19);--glass-caption:#4b6559;--glass-badge:#35542c;--glass-blur:5px}
+html[data-theme=dark]{--glass-fill:rgba(23,44,35,.28);--glass-shine:rgba(194,231,205,.06);--glass-edge:rgba(211,239,218,.25);--glass-shadow:0 18px 44px rgba(0,10,6,.16),0 2px 6px rgba(0,8,4,.1);--glass-inner:rgba(156,202,169,.07);--glass-line:rgba(188,220,195,.19);--glass-primary:rgba(74,119,89,.16);--glass-caption:#bccfc0;--glass-badge:#d6ec8b}
+body>.wrap{position:relative;z-index:1}
+:is(.search-card,.journey-card,.eta-card,.details-card,.loading-card,.error-card,.bus-placeholder,.bus-service-card,.bus-arrivals-card,.bus-stops-card,dialog){background:linear-gradient(138deg,var(--glass-shine),transparent 38%,transparent 74%,var(--glass-inner)),var(--glass-fill);border-color:var(--glass-edge);box-shadow:var(--glass-shadow),inset 0 1px 0 var(--glass-edge),inset 0 -1px 0 var(--glass-line);-webkit-backdrop-filter:blur(var(--glass-blur)) saturate(1.22);backdrop-filter:blur(var(--glass-blur)) saturate(1.22)}
+:is(.search-card,.eta-card,.details-card,.loading-card,.error-card,.bus-placeholder,.bus-arrivals-card,.bus-stops-card){position:relative}
+:is(.search-card,.journey-card,.eta-card,.details-card,.loading-card,.error-card,.bus-placeholder,.bus-service-card,.bus-arrivals-card,.bus-stops-card,dialog)::before{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;border:1px solid transparent;border-top-color:var(--glass-edge);border-left-color:var(--glass-edge);box-shadow:inset 2px 2px 2px rgba(255,255,255,.08),inset -2px -3px 3px rgba(35,72,49,.035)}
+.journey-card,.bus-service-card{background:linear-gradient(138deg,var(--glass-shine),transparent 40%,var(--glass-primary)),var(--glass-fill);color:var(--ink);box-shadow:var(--glass-shadow),inset 0 0 0 1px var(--glass-edge),inset 0 -1px 0 var(--glass-line)}
+.journey-card::after{opacity:.35}
+.journey-stats,.journey-caption,.bus-service-top,.bus-destination small,.bus-select-label,.bus-selected-stop small{color:var(--glass-caption)}
+.journey-stats b{color:var(--ink)}
+.route-badge{color:var(--glass-badge);background:rgba(171,201,103,.18);box-shadow:inset 0 0 0 1px rgba(137,164,84,.12)}
+.line-chip{border-color:var(--glass-line);background:var(--glass-inner)}
+.bus-selected-stop{border-color:var(--glass-line)}
+.bus-select-wrap select{background:var(--glass-inner);border-color:var(--glass-line);color:var(--ink)}
+.bus-selected-stop button,.bus-selected-stop a,.bus-selected-stop .bus-stop-actions button,.bus-selected-stop .bus-stop-actions a{color:var(--ink);border-color:var(--glass-line);background:var(--glass-inner)}
+.bus-selected-stop .bus-stop-actions button:hover,.bus-selected-stop .bus-stop-actions a:hover{background:var(--soft)}
+:is(.station-input,.bus-open-routes,.bus-search,.search-wrap,.platform,.bus-placeholder-icon,.bus-quick button){background:var(--glass-inner);border-color:var(--glass-line);box-shadow:inset 0 1px 0 var(--glass-edge),0 2px 7px rgba(25,54,39,.025)}
+:is(.icon-btn,.swap,.route-tab:not([aria-pressed=true]),.mode-button:not([aria-pressed=true])){background:var(--glass-fill);border-color:var(--glass-line);box-shadow:inset 0 1px 0 var(--glass-edge)}
+:is(.eta-following span,.leg-platform,.bus-eta-type span){background:var(--glass-inner);box-shadow:inset 0 0 0 1px var(--glass-line)}
+.station-option:hover,.station-option[aria-current=true],.bus-route-choice:hover,.bus-route-choice[aria-pressed=true],.bus-stop:hover,.bus-stop[aria-pressed=true]{background:var(--glass-inner);box-shadow:inset 0 0 0 1px var(--glass-line)}
+dialog,dialog.search-picker,.install-dialog{background:linear-gradient(138deg,var(--glass-shine),transparent 55%),rgba(235,245,238,.84);border-color:var(--glass-edge);--glass-blur:12px}
+html[data-theme=dark] dialog{background:linear-gradient(138deg,var(--glass-shine),transparent 55%),rgba(17,37,28,.86)}
+dialog::backdrop,.install-dialog::backdrop{background:rgba(14,31,23,.32);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+/* A single, fixed city network: only the tiny light capsules move. */
+.ambient-network{position:fixed;inset:0 0 auto;height:100vh;height:100lvh;z-index:0;overflow:hidden;pointer-events:none;contain:strict;background:radial-gradient(ellipse at 4% 44%,rgba(150,188,163,.29),transparent 57%),radial-gradient(ellipse at 94% 75%,rgba(214,165,118,.18),transparent 49%),radial-gradient(ellipse at 61% 8%,rgba(207,222,168,.25),transparent 52%)}
+html[data-theme=dark] .ambient-network{background:radial-gradient(ellipse at 5% 44%,rgba(69,120,90,.21),transparent 57%),radial-gradient(ellipse at 94% 75%,rgba(151,108,62,.12),transparent 49%),radial-gradient(ellipse at 61% 8%,rgba(87,127,63,.14),transparent 52%)}
+.ambient-map{position:absolute;inset:0;width:100%;height:100%;opacity:.76}
+.ambient-lanes{fill:none;stroke-width:14;stroke-linecap:round;stroke-linejoin:round;opacity:.25}
+.ambient-lanes .lane-mint{stroke:#6b9d84}.ambient-lanes .lane-ochre{stroke:#cf946d}.ambient-lanes .lane-sage{stroke:#829b72}.ambient-lanes .lane-lime{stroke:#adc276}.ambient-lanes .lane-blue{stroke:#84aaa3}
+.ambient-threads{fill:none;stroke:var(--bg);stroke-width:1;opacity:.42}
+.ambient-stations{fill:var(--bg);stroke:#7b9b83;stroke-width:2;opacity:.33}
+.ambient-traveler{position:absolute;left:0;top:0;width:26px;height:6px;margin:-3px 0 0 -13px;border-radius:999px;background:linear-gradient(90deg,transparent,var(--train-color) 50%,#fff 100%);box-shadow:0 0 12px var(--train-glow);opacity:0;pointer-events:none}
+html[data-theme=dark] .ambient-map{opacity:.9}
+html[data-theme=dark] .ambient-lanes{opacity:.17}
+html[data-theme=dark] .ambient-traveler{opacity:.7}
+.ambient-paused .art .moving{animation-play-state:paused}
+@media(max-width:760px){:root{--glass-blur:3px}.ambient-map{opacity:.63}.ambient-traveler{width:20px;margin-left:-10px}.ambient-lanes{stroke-width:11}.ambient-network{background:radial-gradient(ellipse at 4% 44%,rgba(150,188,163,.25),transparent 64%),radial-gradient(ellipse at 94% 75%,rgba(214,165,118,.13),transparent 58%)}dialog,dialog.search-picker{--glass-blur:8px}}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){:is(.search-card,.journey-card,.eta-card,.details-card,.loading-card,.error-card,.bus-placeholder,.bus-service-card,.bus-arrivals-card,.bus-stops-card,dialog){background:var(--paper)}}
+@media(prefers-reduced-motion:reduce){.ambient-traveler{display:none}}
+@media(prefers-reduced-transparency:reduce){:is(.search-card,.journey-card,.eta-card,.details-card,.loading-card,.error-card,.bus-placeholder,.bus-service-card,.bus-arrivals-card,.bus-stops-card,dialog){background:var(--paper)!important;-webkit-backdrop-filter:none;backdrop-filter:none}}
+@media print{.ambient-network{display:none}body>.wrap{z-index:auto}:is(.search-card,.journey-card,.eta-card,.details-card,.loading-card,.error-card,.bus-placeholder,.bus-service-card,.bus-arrivals-card,.bus-stops-card){background:#fff;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;color:#111}:is(.journey-card,.bus-service-card)::before{display:none}}
+
 </style>
 </head>
 <body>
+<div class="ambient-network" id="ambientNetwork" aria-hidden="true" inert>
+ <svg class="ambient-map" viewBox="0 0 1440 1100" preserveAspectRatio="xMidYMid slice" focusable="false">
+  <defs>
+   <path id="ambientMint" d="M-160 280H322Q382 280 382 340V704Q382 764 442 764H1044Q1104 764 1104 704V-120"/>
+   <path id="ambientOchre" d="M-140 890H180Q240 890 240 830V640Q240 580 300 580H760Q820 580 820 520V180Q820 120 880 120H1600"/>
+   <path id="ambientSage" d="M520-180V160Q520 220 580 220H1070Q1130 220 1130 280V896Q1130 956 1190 956H1600"/>
+   <path id="ambientLime" d="M-140 1060H620Q680 1060 680 1000V930Q680 870 740 870H990Q1050 870 1050 810V460Q1050 400 990 400H680Q620 400 620 340V-160"/>
+   <path id="ambientBlue" d="M-140 308H540Q600 308 642 350L890 598Q932 640 992 640H1600"/>
+  </defs>
+  <g class="ambient-lanes"><use href="#ambientMint" class="lane-mint"/><use href="#ambientOchre" class="lane-ochre"/><use href="#ambientSage" class="lane-sage"/><use href="#ambientLime" class="lane-lime"/><use href="#ambientBlue" class="lane-blue"/></g>
+  <g class="ambient-threads"><use href="#ambientMint"/><use href="#ambientOchre"/><use href="#ambientSage"/><use href="#ambientLime"/><use href="#ambientBlue"/></g>
+  <g class="ambient-stations"><circle cx="382" cy="580" r="9"/><circle cx="820" cy="400" r="9"/><circle cx="1050" cy="764" r="9"/><circle cx="520" cy="120" r="6"/><circle cx="680" cy="1010" r="6"/><circle cx="1130" cy="640" r="6"/><circle cx="158" cy="308" r="6"/></g>
+ </svg>
+</div>
+
 <div class="wrap">
 <header>
  <div class="brand"><svg class="brand-icon" viewBox="0 0 48 48" aria-hidden="true"><path d="M10 39V16a9 9 0 0 1 18 0v16a9 9 0 0 0 9 9M4 25h39" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><circle cx="28" cy="25" r="4.5" fill="var(--accent)" stroke="currentColor" stroke-width="2"/></svg><div><strong>軌跡</strong><small>RAIL ATELIER</small></div></div>
@@ -616,6 +675,41 @@ const BusService=(()=>{
  update.onclick=()=>{if(!registration?.waiting)return;reloadRequested=true;registration.waiting.postMessage({type:'SKIP_WAITING'});};
  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(reloadRequested)location.reload();});
  window.addEventListener('load',()=>{navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'}).then(reg=>{registration=reg;showUpdate();reg.addEventListener('updatefound',()=>{const worker=reg.installing;worker?.addEventListener('statechange',()=>{if(worker.state==='installed')showUpdate();});});}).catch(()=>{/* The website remains usable when installation/offline storage is unavailable. */});});
+})();
+</script>
+<script>'use strict';
+(()=>{
+ const host=document.getElementById('ambientNetwork');if(!host||!Element.prototype.animate)return;
+ const root=document.documentElement,reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ const routes=[['ambientMint',29000,.05,'#658d77'],['ambientOchre',38000,.18,'#c78b63'],['ambientSage',33000,.17,'#8b9f6f'],['ambientLime',42000,.37,'#9db464'],['ambientBlue',46000,.64,'#739f98']];
+ const lights=routes.map(([id,duration,phase,color])=>{const el=document.createElement('span');el.className='ambient-traveler';el.style.setProperty('--train-color',color);el.style.setProperty('--train-glow',color+'66');host.append(el);return {el,path:document.getElementById(id),duration,phase,animation:null};});
+ let timer=0,paused=false;
+ function shouldPause(){return document.hidden||reduced.matches||root.hasAttribute('data-motion')||root.classList.contains('mode-shifting')||!!document.querySelector('dialog[open]');}
+ function sync(){const next=shouldPause();if(paused!==next){paused=next;root.classList.toggle('ambient-paused',paused);}for(const light of lights){const a=light.animation;if(!a)continue;if(paused)a.pause();else if(a.playState!=='running')a.play();}}
+ function build(){
+  clearTimeout(timer);const bounds=host.getBoundingClientRect();if(!bounds.width||!bounds.height)return;
+  for(const light of lights){
+   const {path,el,duration,phase}=light,matrix=path.getScreenCTM();if(!matrix)continue;
+   const length=path.getTotalLength(),frames=[],steps=300;
+   for(let i=0;i<=steps;i++){
+    const p=path.getPointAtLength(length*i/steps),q=path.getPointAtLength(Math.min(length,length*i/steps+.5));
+    const x=matrix.a*p.x+matrix.c*p.y+matrix.e-bounds.left,y=matrix.b*p.x+matrix.d*p.y+matrix.f-bounds.top;
+    const angle=Math.atan2(matrix.b*(q.x-p.x)+matrix.d*(q.y-p.y),matrix.a*(q.x-p.x)+matrix.c*(q.y-p.y));
+    const opacity=Math.min(1,i/6,(steps-i)/6)*.68;
+    frames.push({offset:i/steps,transform:`translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0) rotate(${angle.toFixed(4)}rad)`,opacity});
+   }
+   const time=light.animation?.currentTime??duration*phase;light.animation?.cancel();
+   light.animation=el.animate(frames,{duration,iterations:Infinity,easing:'linear'});light.animation.currentTime=time;
+  }
+  sync();
+ }
+ const resize=()=>{clearTimeout(timer);timer=setTimeout(build,120);};
+ if('ResizeObserver'in window)new ResizeObserver(resize).observe(host);else window.addEventListener('resize',resize,{passive:true});
+ document.addEventListener('visibilitychange',sync);reduced.addEventListener('change',sync);
+ new MutationObserver(sync).observe(root,{attributes:true,attributeFilter:['data-motion','class']});
+ const dialogs=new MutationObserver(sync);document.querySelectorAll('dialog').forEach(d=>dialogs.observe(d,{attributes:true,attributeFilter:['open']}));
+ window.addEventListener('pagehide',()=>{for(const l of lights)l.animation?.pause();});window.addEventListener('pageshow',sync);
+ build();
 })();
 </script>
 </body>
