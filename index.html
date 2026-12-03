@@ -48,43 +48,43 @@ dialog{border:1px solid var(--line);border-radius:24px;padding:0;background:var(
 /* Touch layouts use a single page scroller; desktop lists can chain at edges. */
 @media(max-width:760px),(pointer:coarse){.bus-stop-list{max-height:none;overflow:visible}}
 
-/* The root pictures contain the viewport. Glass, text and backgrounds travel together. */
-html[data-motion]::view-transition{pointer-events:none;overflow:clip}
-html[data-motion]::view-transition-group(root){animation:none}
-html[data-motion]::view-transition-image-pair(root){isolation:isolate}
-html[data-motion]::view-transition-old(root),html[data-motion]::view-transition-new(root){
- animation:none;mix-blend-mode:normal;opacity:1
+/* Only the outgoing viewport becomes a picture. The new controls stay in the document. */
+html[data-motion]{view-transition-name:transit-scene}
+html[data-motion][data-motion-live]{view-transition-name:none}
+html[data-motion]::view-transition{overflow:clip;pointer-events:none}
+html[data-motion]::view-transition-group(transit-scene),html[data-motion]::view-transition-image-pair(transit-scene),html[data-motion]::view-transition-old(transit-scene){
+ animation:none;pointer-events:none;mix-blend-mode:normal
 }
-html[data-motion]::view-transition-old(root){z-index:0}
-html[data-motion]::view-transition-new(root){z-index:1}
+html[data-motion]::view-transition-old(transit-scene){opacity:1}
 html[data-motion] :is(.ambient-network,.bus-ambient,.mode-button,.icon-btn,.station-input){transition:none}
-
-html[data-motion=to-bus]{--travel-in:100%;--travel-out:-18%;--edge-shift:-2px;--edge-light:#ffe0b1;--edge-halo:#da945c88}
-html[data-motion=to-rail]{--travel-in:-100%;--travel-out:18%;--edge-shift:2px;--edge-light:#dfefb6;--edge-halo:#81ab8988}
-html:is([data-motion=to-bus],[data-motion=to-rail]) .wrap>header{view-transition-name:transit-header}
-html[data-motion]::view-transition-group(transit-header){z-index:2;animation:none}
-html[data-motion]::view-transition-old(transit-header){animation:none;opacity:0}
-html[data-motion]::view-transition-new(transit-header){animation:none;mix-blend-mode:normal}
-html:is([data-motion=to-bus],[data-motion=to-rail])::view-transition-old(root){
- animation:transit-depart 460ms cubic-bezier(.28,.08,.17,1) both
+html:is([data-motion=to-bus],[data-motion=to-rail]){--ride-curve:cubic-bezier(.28,.08,.17,1)}
+html[data-motion=to-bus]{--departure:-101%;--arrival:clamp(28px,8vw,100px);--edge-shift:2px;--edge-light:#ffe0b1;--edge-halo:#da945c99}
+html[data-motion=to-rail]{--departure:101%;--arrival:clamp(-100px,-8vw,-28px);--edge-shift:-2px;--edge-light:#dfefb6;--edge-halo:#81ab8999}
+html:is([data-motion=to-bus],[data-motion=to-rail])::view-transition-group(transit-scene){
+ clip-path:inset(var(--chrome-bottom,0px) -24px 0 -24px);
+ animation:transit-depart 460ms var(--ride-curve) both
 }
-html:is([data-motion=to-bus],[data-motion=to-rail])::view-transition-new(root){
- box-shadow:var(--edge-shift) 0 0 var(--edge-light),var(--edge-shift) 0 18px var(--edge-halo);
- animation:transit-arrive 460ms cubic-bezier(.28,.08,.17,1) both
+html:is([data-motion=to-bus],[data-motion=to-rail])::view-transition-old(transit-scene){
+ box-shadow:var(--edge-shift) 0 0 var(--edge-light),var(--edge-shift) 0 17px var(--edge-halo)
 }
-@keyframes transit-depart{from{transform:translateX(0)}to{transform:translateX(var(--travel-out))}}
-@keyframes transit-arrive{from{transform:translateX(var(--travel-in))}to{transform:translateX(0)}}
+html[data-motion-live]:is([data-motion=to-bus],[data-motion=to-rail]) .hero-copy,
+html[data-motion-live]:is([data-motion=to-bus],[data-motion=to-rail]) .hero .art{
+ animation:transit-arrive 460ms var(--ride-curve) both
+}
+@keyframes transit-depart{from{transform:translateX(0)}to{transform:translateX(var(--departure))}}
+@keyframes transit-arrive{from{transform:translateX(var(--arrival))}to{transform:translateX(0)}}
 
-/* A slanted edge uncovers the fully painted destination palette from the controls. */
-html:is([data-motion=to-dark],[data-motion=to-light])::view-transition-new(root){
+/* Retract the old palette. Both sides of the moving edge retain full contrast. */
+html:is([data-motion=to-dark],[data-motion=to-light])::view-transition-old(transit-scene){
  animation:daylight-reveal 440ms cubic-bezier(.32,.08,.19,1) both
 }
 @keyframes daylight-reveal{
- from{clip-path:polygon(100% 0,122% 0,122% 100%,122% 100%)}
- to{clip-path:polygon(-22% 0,100% 0,100% 100%,0 100%)}
+ from{clip-path:polygon(-22% 0,100% 0,122% 100%,-22% 100%)}
+ to{clip-path:polygon(-22% 0,-22% 0,0 100%,-22% 100%)}
 }
+.top-actions :is(#busModeButton,#themeButton):active .icon{transform:scale(.88)}
 @media(prefers-reduced-motion:reduce){
- html[data-motion]::view-transition-old(root),html[data-motion]::view-transition-new(root){animation:none}
+ html[data-motion]::view-transition-group(transit-scene),html[data-motion]::view-transition-old(transit-scene){animation:none}
 }
 
 .hero{isolation:isolate}
@@ -580,7 +580,9 @@ const AtelierMotion=(()=>{
    if(active!==run)return;
    clearTimeout(timer);
    for(const effect of effects)effect.cancel();
+   delete root.dataset.motionLive;
    delete root.dataset.motion;
+   root.style.removeProperty('--chrome-bottom');
    active=null;
    resolveDone();
   }
@@ -600,12 +602,20 @@ const AtelierMotion=(()=>{
    Promise.allSettled(effects.map(effect=>effect.finished)).then(finish);
   }
   active=run;
+  if(kind==='to-bus'||kind==='to-rail'){
+   const bottom=document.querySelector('.wrap>header').getBoundingClientRect().bottom;
+   root.style.setProperty('--chrome-bottom',Math.max(0,bottom)+'px');
+  }
   root.dataset.motion=kind;
   // A suspended compositor or abandoned document must release every snapshot.
   timer=setTimeout(()=>{if(active===run)run.stop();},1400);
   if(typeof document.startViewTransition==='function'){
    try{
-    transition=document.startViewTransition(commit);
+    transition=document.startViewTransition(()=>{
+     // Capture only the outgoing viewport. The new document can receive real taps.
+     if(active===run)root.dataset.motionLive='';
+     commit();
+    });
     transition.ready.catch(()=>{});
     transition.finished.then(()=>{commit();finish();},()=>{commit();finish();});
     return;
@@ -616,6 +626,9 @@ const AtelierMotion=(()=>{
 
  async function whenIdle(){while(active)await active.done;}
  const interrupt=()=>active?.stop();
+ // Release the picture before the next gesture opens or focuses a control.
+ document.addEventListener('pointerdown',interrupt,{capture:true,passive:true});
+ document.addEventListener('keydown',interrupt,true);
  window.addEventListener('pagehide',interrupt);
  document.addEventListener('visibilitychange',()=>{if(document.hidden)interrupt();});
  reduced.addEventListener('change',()=>{if(reduced.matches)interrupt();});
