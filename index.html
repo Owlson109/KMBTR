@@ -32,6 +32,18 @@ dialog{border:1px solid var(--line);border-radius:24px;padding:0;background:var(
 @media(max-width:480px){header #aboutButton{display:none}.top-actions{gap:7px}.clock{display:none}.mode-button{padding:8px 10px}.bus-favorites-list{grid-template-columns:1fr}.bus-route-choice{grid-template-columns:66px minmax(0,1fr)}.bus-route-dest{font-size:14px}.bus-selected-stop small{font-size:12px}.bus-next-count.is-word{font-size:26px}}
 @media(max-width:350px){.brand{gap:7px}.brand strong{font-size:21px}.brand-icon{width:31px;height:31px}.brand small{font-size:8px}.mode-button{font-size:12px;gap:5px;padding:8px}.mode-button .icon{width:16px}.bus-service-number{font-size:40px}.bus-destination{font-size:19px}.bus-service-card,.bus-arrivals-card{padding:19px}.bus-stops-title{align-items:flex-start}.bus-stops-title small{max-width:90px;text-align:right}.bus-placeholder h2{font-size:24px}}
 
+/* One-shot transitions: no animated blur, no permanent compositor layers. */
+html[data-motion=theme]::view-transition-old(root),html[data-motion=theme]::view-transition-new(root){animation:none;mix-blend-mode:normal}
+html[data-motion=theme]::view-transition-new(root){z-index:2}
+html[data-motion=theme]::view-transition-old(root){z-index:1}
+html[data-motion=theme]::view-transition-group(root){animation-duration:0s}
+.theme-wave{position:fixed;z-index:10000;pointer-events:none;border-radius:50%;transform:scale(0);contain:strict}
+.mode-shifting{overflow-x:clip}
+.mode-shifting .workspace{pointer-events:none}
+@media(prefers-reduced-motion:reduce){.theme-wave{display:none}}
+
+html[data-motion=theme]::view-transition{pointer-events:none}
+
 </style>
 </head>
 <body>
@@ -188,6 +200,46 @@ const RailCore = (() => {
 })();
 
 </script>
+<script id="atelier-motion">
+'use strict';
+const AtelierMotion=(()=>{
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ let running=false,queue=[],animations=[],view=null;
+ const ease='cubic-bezier(.22,1,.36,1)';
+ const nextFrame=()=>new Promise(resolve=>requestAnimationFrame(resolve));
+ function animate(el,frames,options){if(!el?.animate)return Promise.resolve();const a=el.animate(frames,{easing:ease,fill:'both',...options});animations.push(a);return a.finished.catch(()=>{}).finally(()=>{a.cancel();animations=animations.filter(x=>x!==a);});}
+ function finish(){for(const a of animations)try{a.finish();}catch{}view?.skipTransition();}
+ async function theme(job){
+  const button=document.getElementById('themeButton'),r=button.getBoundingClientRect();
+  const x=r.left+r.width/2,y=r.top+r.height/2,radius=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y));
+  if(document.startViewTransition){
+   document.documentElement.dataset.motion='theme';
+   view=document.startViewTransition(job.apply);
+   try{await view.ready;await animate(document.documentElement,[{clipPath:`circle(0px at ${x}px ${y}px)`},{clipPath:`circle(${radius}px at ${x}px ${y}px)`}],{duration:650,pseudoElement:'::view-transition-new(root)'});await view.finished;}catch{await view.updateCallbackDone.catch(()=>{});}finally{view=null;delete document.documentElement.dataset.motion;}
+  }else{
+   const wash=document.createElement('div');wash.className='theme-wave';wash.style.cssText=`left:${x-radius}px;top:${y-radius}px;width:${radius*2}px;height:${radius*2}px;background:${job.dark?'#25473d':'#edf1f0'}`;document.body.append(wash);
+   try{await animate(wash,[{transform:'scale(0)',opacity:.75},{transform:'scale(1)',opacity:.95}],{duration:240});job.apply();await animate(wash,[{transform:'scale(1)',opacity:.95},{transform:'scale(1.04)',opacity:0}],{duration:240});}finally{wash.remove();}
+  }
+  await animate(button,[{transform:'rotate(-70deg) scale(.7)'},{transform:'rotate(12deg) scale(1.14)',offset:.7},{transform:'rotate(0) scale(1)'}],{duration:420});
+ }
+ async function mode(job){
+  const hero=document.querySelector('.hero'),out=document.querySelector('main.workspace:not([hidden])'),direction=job.bus?1:-1;
+  document.documentElement.classList.add('mode-shifting');
+  try{
+   await Promise.all([animate(out,[{opacity:1,transform:'translateX(0)'},{opacity:0,transform:`translateX(${-direction*22}px)`}],{duration:160}),animate(hero,[{opacity:1,transform:'translateY(0)'},{opacity:0,transform:'translateY(-9px)'}],{duration:160})]);
+   job.apply();await nextFrame();
+   const incoming=document.querySelector('main.workspace:not([hidden])');
+   const cards=[...incoming.children];
+   await Promise.all([animate(hero,[{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'translateY(0)'}],{duration:480}),...cards.map((el,i)=>animate(el,[{opacity:0,transform:`translate3d(${direction*32}px,18px,0) scale(.975)`},{opacity:1,transform:'translate3d(0,0,0) scale(1)'}],{duration:540,delay:i*65})),animate(document.getElementById('busModeButton'),[{transform:'scale(.9)'},{transform:'scale(1.04)',offset:.65},{transform:'scale(1)'}],{duration:400})]);
+  }finally{document.documentElement.classList.remove('mode-shifting');}
+ }
+ async function drain(){if(running)return;running=true;try{while(queue.length){const job=queue.shift();let applied=false;const apply=job.apply;job.apply=()=>{if(!applied){applied=true;apply();}};try{if(reduced.matches||document.hidden)job.apply();else await(job.type==='theme'?theme(job):mode(job));}catch{job.apply();}finally{finish();}}}finally{running=false;}}
+ function request(job){queue=queue.filter(x=>x.type!==job.type);queue.push(job);if(running)finish();void drain();}
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)finish();});reduced.addEventListener('change',()=>{if(reduced.matches)finish();});
+ return {theme:(apply,dark)=>request({type:'theme',apply,dark}),mode:(apply,bus)=>request({type:'mode',apply,bus})};
+})();
+
+</script>
 <script id="rail-app">
 'use strict';
 (() => {
@@ -206,7 +258,8 @@ const RailCore = (() => {
  const officialUrl=(pair=activePair||[from,to])=>`https://www.mtr.com.hk/ch/customer/jp/index.php?oType=HRStation&oValue=${encodeURIComponent(pair[0])}&dType=HRStation&dValue=${encodeURIComponent(pair[1])}`;
  function setTheme(theme){document.documentElement.dataset.theme=theme;$('themeButton').innerHTML=icon(theme==='dark'?'sun':'moon');$('themeButton').setAttribute('aria-label',theme==='dark'?'切換淺色主題':'切換深色主題');document.querySelector('meta[name=theme-color]').content=theme==='dark'?'#101d1a':'#edf1f0';store.set('theme',theme);}
  setTheme(store.get('theme','light')==='dark'?'dark':'light');
- $('themeButton').onclick=()=>setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');
+ let themeIntent=document.documentElement.dataset.theme;
+ $('themeButton').onclick=()=>{themeIntent=themeIntent==='dark'?'light':'dark';const next=themeIntent;AtelierMotion.theme(()=>setTheme(next),next==='dark');};
  $('aboutButton').innerHTML=icon('info');$('swapButton').innerHTML=icon('swap');$('formIcon').innerHTML=icon('route');$('searchIcon').innerHTML=icon('search');$('asideIcon').innerHTML=icon('info');$('dialogSearchIcon').innerHTML=icon('search');
  document.querySelectorAll('.close-dialog').forEach(b=>{b.innerHTML=icon('close');b.onclick=()=>b.closest('dialog').close();});
  [$('stationDialog'),$('aboutDialog')].forEach(d=>d.addEventListener('click',ev=>{if(ev.target===d){const r=d.getBoundingClientRect();if(ev.clientX<r.left||ev.clientX>r.right||ev.clientY<r.top||ev.clientY>r.bottom)d.close();}}));
@@ -440,7 +493,8 @@ const BusService=(()=>{
  function setMode(bus){enabled=bus;$('railWorkspace').hidden=bus;$('busWorkspace').hidden=!bus;document.documentElement.dataset.mode=bus?'bus':'rail';$('busModeButton').innerHTML=icon(bus?'train':'bus')+`<span>${bus?'鐵路路線':'巴士到站'}</span>`;$('busModeButton').setAttribute('aria-pressed',String(bus));$('busModeButton').setAttribute('aria-label',bus?'返回鐵路路線':'開啟巴士到站');$('heroTitle').innerHTML=bus?'街角之間，<br>等一班<em>剛好的車。</em>':'城市之間，<br>剛好的<em>下一班。</em>';$('heroEyebrow').textContent=bus?'HONG KONG · THE NEXT BUS':'HONG KONG · A JOURNEY IN LINES';$('heroSubtitle').textContent=bus?'輸入路線，選好車站，讓下一程從容一點。':'找一條順路的軌跡，把時間留給生活。';document.dispatchEvent(new CustomEvent('atelier:mode',{detail:{mode:bus?'bus':'rail'}}));
   if(bus){if(!started){started=true;loadCatalog();}else if(selectedStop)loadETA(true);}else{stopETA();}
  }
- $('busModeButton').onclick=()=>setMode(!enabled);$('busModeButton').innerHTML=icon('bus')+'<span>巴士到站</span>';$('busFormIcon').innerHTML=icon('bus');$('busSearchIcon').innerHTML=icon('search');$('busNoteIcon').innerHTML=icon('info');
+ let modeIntent=false;
+ $('busModeButton').onclick=()=>{modeIntent=!modeIntent;const next=modeIntent;AtelierMotion.mode(()=>setMode(next),next);};$('busModeButton').innerHTML=icon('bus')+'<span>巴士到站</span>';$('busFormIcon').innerHTML=icon('bus');$('busSearchIcon').innerHTML=icon('search');$('busNoteIcon').innerHTML=icon('info');
  function renderFilters(){$('busCompanyFilters').innerHTML=[['all','全部'],...Object.entries(B.companies).map(([k,v])=>[k,k==='NLB'?'嶼巴':v.name])].map(([key,name])=>`<button class="bus-filter" data-co="${key}" aria-pressed="${coFilter===key}">${e(name)}</button>`).join('');$('busCompanyFilters').querySelectorAll('button').forEach(b=>b.onclick=()=>{coFilter=b.dataset.co;limit=35;renderFilters();renderSearch();});}
  function regroup(){all=Object.values(sources).flat();grouped=B.groups(all);renderSearch();}
  async function loadCatalog(force=false){if(catalogBusy)return;catalogBusy=true;for(const co of Object.keys(statuses))if(co!=='MTRB'&&(force||!sources[co].length))statuses[co]='loading';renderSearch();
