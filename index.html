@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <link rel="manifest" href="./manifest.webmanifest">
-<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png?v=2">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="軌跡">
 <meta name="theme-color" content="#edf1f0">
 <meta name="description" content="軌跡：香港鐵路路線與巴士實時到站指南，搜尋路線、選擇車站，從容出發。">
 <title>軌跡 Rail Atelier · 香港鐵路與巴士指南</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Crect width='80' height='80' rx='22' fill='%231d3e38'/%3E%3Cpath d='M24 60V28a12 12 0 0 1 24 0v24a12 12 0 0 0 12 12M16 40h48' fill='none' stroke='%23d6ec8b' stroke-width='6' stroke-linecap='round'/%3E%3Ccircle cx='48' cy='40' r='5' fill='%23edf1f0'/%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20512%20512%22%20fill%3D%22none%22%3E%3Crect%20width%3D%22512%22%20height%3D%22512%22%20fill%3D%22%231d3e38%22%2F%3E%3Cg%20transform%3D%22translate%2851.19999999999999%2051.19999999999999%29%20scale%286.4%29%22%3E%0A%20%3Cg%20stroke%3D%22%23edf5e9%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%0A%20%20%3Cpath%20d%3D%22M8%2055V25C8%2015.6%2015.6%208%2025%208H37M18%2055V27C18%2022%2022%2018%2027%2018%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M5%2033H21M5%2043H21M5%2053H21%22%20stroke-width%3D%222.4%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M32%2012H45C51%2012%2054%2015%2055.5%2021L58%2030V42C58%2044.2%2056.2%2046%2054%2046H31C28.8%2046%2027%2044.2%2027%2042V17C27%2014.2%2029.2%2012%2032%2012Z%22%2F%3E%0A%20%3C%2Fg%3E%0A%20%3Cpath%20d%3D%22M33%2018H45C48.3%2018%2049.6%2019.5%2050.4%2022.5L51%2025H33Z%22%20fill%3D%22%23efb786%22%2F%3E%0A%20%3Cpath%20d%3D%22M33%2031H52V38H33Z%22%20fill%3D%22%23efb786%22%20opacity%3D%22.6%22%2F%3E%0A%20%3Cpath%20d%3D%22M45%2017V26M46%2030V39%22%20stroke%3D%22%23edf5e9%22%20stroke-width%3D%222%22%2F%3E%0A%20%3Cpath%20d%3D%22M55%2040H58%22%20stroke%3D%22%23edf5e9%22%20stroke-width%3D%222.4%22%20stroke-linecap%3D%22round%22%2F%3E%0A%20%3Cg%20fill%3D%22%231d3e38%22%20stroke%3D%22%23edf5e9%22%20stroke-width%3D%223%22%3E%3Ccircle%20cx%3D%2234%22%20cy%3D%2246%22%20r%3D%223.7%22%2F%3E%3Ccircle%20cx%3D%2251%22%20cy%3D%2246%22%20r%3D%223.7%22%2F%3E%3C%2Fg%3E%0A%20%3Ccircle%20cx%3D%2237%22%20cy%3D%228%22%20r%3D%223%22%20fill%3D%22%23efb786%22%2F%3E%0A%0A%3C%2Fg%3E%3C%2Fsvg%3E">
 <style>
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Serif+TC:wght@500;600&display=swap');
 :root{--bg:#edf1f0;--paper:#fafcfb;--ink:#213c35;--muted:#63756e;--line:#d5dfda;--soft:#e7eee9;--accent:#d6ec8b;--dark:#1d3e38;--white:#f7faf5;--warning:#8a4b23;--warnbg:#fff0e3;--shadow:0 16px 50px #14382a08;--serif:'Noto Serif TC','Songti TC','Noto Serif CJK TC',serif;--sans:'DM Sans',-apple-system,BlinkMacSystemFont,'Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif;color-scheme:light}
@@ -253,6 +253,11 @@ html.ambient-paused .edge-animated .energy-frame :is(.energy-orbit,.energy-halo,
 @media(forced-colors:active){.energy-frame{display:none}.edge-animated{box-shadow:none!important}}
 @media print{.energy-frame{display:none}.edge-animated{box-shadow:none!important}}
 
+.brand-icon{flex-shrink:0;--logo-accent:#d99b71}
+html[data-theme=dark] .brand-icon{--logo-accent:#efb786}
+.footer{flex-wrap:wrap}
+.footer-credit{flex-basis:100%;margin:0;font-family:var(--sans);font-size:14px;letter-spacing:.02em;line-height:1.7;color:var(--ink)}
+
 </style>
 </head>
 <body>
@@ -298,11 +303,24 @@ html.ambient-paused .edge-animated .energy-frame :is(.energy-orbit,.energy-halo,
 
 <div class="wrap">
 <header>
- <div class="brand"><svg class="brand-icon" viewBox="0 0 48 48" aria-hidden="true"><path d="M10 39V16a9 9 0 0 1 18 0v16a9 9 0 0 0 9 9M4 25h39" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><circle cx="28" cy="25" r="4.5" fill="var(--accent)" stroke="currentColor" stroke-width="2"/></svg><div><strong>軌跡</strong><small>RAIL ATELIER</small></div></div>
+ <div class="brand"><svg xmlns="http://www.w3.org/2000/svg" class="brand-icon" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+ <g stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M8 55V25C8 15.6 15.6 8 25 8H37M18 55V27C18 22 22 18 27 18"/>
+  <path d="M5 33H21M5 43H21M5 53H21" stroke-width="2.4"/>
+  <path d="M32 12H45C51 12 54 15 55.5 21L58 30V42C58 44.2 56.2 46 54 46H31C28.8 46 27 44.2 27 42V17C27 14.2 29.2 12 32 12Z"/>
+ </g>
+ <path d="M33 18H45C48.3 18 49.6 19.5 50.4 22.5L51 25H33Z" fill="var(--logo-accent,#d99b71)"/>
+ <path d="M33 31H52V38H33Z" fill="var(--logo-accent,#d99b71)" opacity=".6"/>
+ <path d="M45 17V26M46 30V39" stroke="currentColor" stroke-width="2"/>
+ <path d="M55 40H58" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+ <g fill="var(--bg,#edf1f0)" stroke="currentColor" stroke-width="3"><circle cx="34" cy="46" r="3.7"/><circle cx="51" cy="46" r="3.7"/></g>
+ <circle cx="37" cy="8" r="3" fill="var(--logo-accent,#d99b71)"/>
+</svg>
+<div><strong>軌跡</strong><small>RAIL ATELIER</small></div></div>
  <div class="top-actions"><div class="clock"><span>HONG KONG</span><time id="hkClock">--:--</time></div><button class="mode-button" id="busModeButton" aria-label="開啟巴士到站" aria-pressed="false" aria-controls="busWorkspace"></button><button class="icon-btn" id="themeButton" aria-label="切換深色主題" title="切換明暗主題"></button><button class="icon-btn" id="aboutButton" aria-label="資料來源與使用說明" title="資料來源與使用說明"></button></div>
 </header>
 <section class="hero" aria-labelledby="heroTitle">
- <div><div class="eyebrow" id="heroEyebrow">HONG KONG · A JOURNEY IN LINES</div><h1 id="heroTitle">Bye Bye,<br><em>MTR Mobile.</em></h1><p id="heroSubtitle">找一條順路的軌跡，把時間留給生活。</p></div>
+ <div><div class="eyebrow" id="heroEyebrow">HONG KONG · A JOURNEY IN LINES</div><h1 id="heroTitle">Bye Bye,<br><em>MTR Mobile.</em></h1><p id="heroSubtitle">高速回家，不再浮誇</p></div>
  <svg class="art rail-hero-art" viewBox="0 0 600 280" aria-hidden="true">
   <defs><pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".8" fill="var(--line)"/></pattern></defs>
   <rect x="20" width="560" height="280" fill="url(#grid)"/>
@@ -370,7 +388,7 @@ html.ambient-paused .edge-animated .energy-frame :is(.energy-orbit,.energy-halo,
  </div>
 </dialog>
 
-<footer class="footer"><div><span class="footer-brand">軌跡</span><br>Every journey has a rhythm.</div><div class="footer-links"><span>香港鐵路與巴士 · 非官方個人工具</span><button id="installAppButton" type="button">安裝 App</button><button id="updateAppButton" type="button" hidden>更新至新版</button><button id="sourceButton">資料與說明</button><a href="https://www.mtr.com.hk/ch/customer/jp/index.php" target="_blank" rel="noopener noreferrer">港鐵官網</a></div></footer>
+<footer class="footer"><div><span class="footer-brand">軌跡</span><br>Every journey has a rhythm.</div><div class="footer-links"><span>香港鐵路與巴士 · 非官方個人工具</span><button id="installAppButton" type="button">安裝 App</button><button id="updateAppButton" type="button" hidden>更新至新版</button><button id="sourceButton">資料與說明</button><a href="https://www.mtr.com.hk/ch/customer/jp/index.php" target="_blank" rel="noopener noreferrer">港鐵官網</a></div><p class="footer-credit">網頁由 低調小子設計</p></footer>
 </div>
 <dialog id="stationDialog" class="search-picker" aria-labelledby="stationDialogTitle"><div class="dialog-shell"><div class="dialog-head"><h2 id="stationDialogTitle">選擇出發車站</h2><button class="icon-btn close-dialog" aria-label="關閉車站選單"></button></div><div class="search-wrap"><span id="dialogSearchIcon"></span><input id="stationSearch" type="search" enterkeyhint="search" placeholder="搜尋車站、中英文或代碼" autocomplete="off" aria-label="搜尋車站"></div><div class="line-filter" id="lineFilters" aria-label="按路線篩選"></div><div class="station-list" id="stationList"></div></div></dialog>
 <dialog id="aboutDialog" aria-labelledby="aboutTitle"><div class="dialog-shell"><div class="dialog-head"><h2 id="aboutTitle">每段旅程，都有依據。</h2><button class="icon-btn close-dialog" aria-label="關閉使用說明"></button></div><div class="info-body">
@@ -807,7 +825,7 @@ const BusService=(()=>{
  function errorText(err){if(!navigator.onLine)return '目前沒有網絡，恢復連線後請重試。';return err.name==='AbortError'?'連線逾時，請稍後重試。':err instanceof TypeError?'暫時未能連接官方資料，請檢查網絡後重試。':err.message;}
  function stopETA(){clearTimeout(etaTimer);etaCtl?.abort();etaToken++;etaBusy=false;feed=null;}
  function scrollBoard(force=false){if(force||innerWidth<=760)$('busBoard').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});}
- function setMode(bus){enabled=bus;$('railWorkspace').hidden=bus;$('busWorkspace').hidden=!bus;document.documentElement.dataset.mode=bus?'bus':'rail';document.querySelector('meta[name=theme-color]').content=getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();$('busModeButton').innerHTML=icon(bus?'train':'bus')+`<span>${bus?'鐵路路線':'巴士到站'}</span>`;$('busModeButton').setAttribute('aria-pressed',String(bus));$('busModeButton').setAttribute('aria-label',bus?'返回鐵路路線':'開啟巴士到站');$('heroTitle').innerHTML=bus?'APP1933，<br>落雨<em>記得收衫。</em>':'Bye Bye,<br><em>MTR Mobile.</em>';$('heroEyebrow').textContent=bus?'HONG KONG · THE NEXT BUS':'HONG KONG · A JOURNEY IN LINES';$('heroSubtitle').textContent=bus?'輸入路線，選好車站，讓下一程從容一點。':'找一條順路的軌跡，把時間留給生活。';document.dispatchEvent(new CustomEvent('atelier:mode',{detail:{mode:bus?'bus':'rail'}}));
+ function setMode(bus){enabled=bus;$('railWorkspace').hidden=bus;$('busWorkspace').hidden=!bus;document.documentElement.dataset.mode=bus?'bus':'rail';document.querySelector('meta[name=theme-color]').content=getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();$('busModeButton').innerHTML=icon(bus?'train':'bus')+`<span>${bus?'鐵路路線':'巴士到站'}</span>`;$('busModeButton').setAttribute('aria-pressed',String(bus));$('busModeButton').setAttribute('aria-label',bus?'返回鐵路路線':'開啟巴士到站');$('heroTitle').innerHTML=bus?'APP1933，<br>落雨<em>記得收衫。</em>':'Bye Bye,<br><em>MTR Mobile.</em>';$('heroEyebrow').textContent=bus?'HONG KONG · THE NEXT BUS':'HONG KONG · A JOURNEY IN LINES';$('heroSubtitle').textContent=bus?'唔使急最緊要快':'高速回家，不再浮誇';document.dispatchEvent(new CustomEvent('atelier:mode',{detail:{mode:bus?'bus':'rail'}}));
   if(bus){if(!started){started=true;loadCatalog();}else if(selectedStop)loadETA(true);}else{stopETA();}
  }
  let modeIntent=false;
