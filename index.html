@@ -48,31 +48,65 @@ dialog{border:1px solid var(--line);border-radius:24px;padding:0;background:var(
 /* Touch layouts use a single page scroller; desktop lists can chain at edges. */
 @media(max-width:760px),(pointer:coarse){.bus-stop-list{max-height:none;overflow:visible}}
 
-/* Only the outgoing viewport becomes a picture. The new controls stay in the document. */
+/* Keep a single old viewport. The revealed page and all its controls stay live. */
 html[data-motion]{view-transition-name:transit-scene}
 html[data-motion][data-motion-live]{view-transition-name:none}
 html[data-motion]::view-transition{overflow:clip;pointer-events:none}
-html[data-motion]::view-transition-group(transit-scene),html[data-motion]::view-transition-image-pair(transit-scene),html[data-motion]::view-transition-old(transit-scene){
+html[data-motion]::view-transition-group(transit-scene),
+html[data-motion]::view-transition-image-pair(transit-scene),
+html[data-motion]::view-transition-old(transit-scene){
  animation:none;pointer-events:none;mix-blend-mode:normal
 }
 html[data-motion]::view-transition-old(transit-scene){opacity:1}
-html[data-motion] :is(.ambient-network,.bus-ambient,.mode-button,.icon-btn,.station-input){transition:none}
-html:is([data-motion=to-bus],[data-motion=to-rail]){--ride-curve:cubic-bezier(.28,.08,.17,1)}
-html[data-motion=to-bus]{--departure:-101%;--arrival:clamp(28px,8vw,100px);--edge-shift:2px;--edge-light:#ffe0b1;--edge-halo:#da945c99}
-html[data-motion=to-rail]{--departure:101%;--arrival:clamp(-100px,-8vw,-28px);--edge-shift:-2px;--edge-light:#dfefb6;--edge-halo:#81ab8999}
-html:is([data-motion=to-bus],[data-motion=to-rail])::view-transition-group(transit-scene){
- clip-path:inset(var(--chrome-bottom,0px) -24px 0 -24px);
- animation:transit-depart 460ms var(--ride-curve) both
+html[data-motion]:not([data-motion-fallback]) :is(.ambient-network,.bus-ambient,.mode-button,.icon-btn,.station-input){transition:none}
+
+/* Both rails of the aperture extend through the masthead and the whole viewport. */
+html:is([data-motion=to-bus],[data-motion=to-rail]){
+ --door-duration:480ms;
+ --door-ease:cubic-bezier(.38,.03,.22,1);
+ --door-play:paused
+}
+html[data-motion-running]{--door-play:running}
+html[data-motion=to-bus]{
+ --door-wipe:doors-open;--door-light:edge-out;
+ --door-core:#fff3dc;--door-glow:rgba(222,139,72,.76)
+}
+html[data-motion=to-rail]{
+ --door-wipe:doors-close;--door-light:edge-in;
+ --door-core:#f0ffdc;--door-glow:rgba(111,172,135,.80)
 }
 html:is([data-motion=to-bus],[data-motion=to-rail])::view-transition-old(transit-scene){
- box-shadow:var(--edge-shift) 0 0 var(--edge-light),var(--edge-shift) 0 17px var(--edge-halo)
+ animation:var(--door-wipe) var(--door-duration) var(--door-ease) both;
+ animation-play-state:var(--door-play)
 }
-html[data-motion-live]:is([data-motion=to-bus],[data-motion=to-rail]) .hero-copy,
-html[data-motion-live]:is([data-motion=to-bus],[data-motion=to-rail]) .hero .art{
- animation:transit-arrive 460ms var(--ride-curve) both
+/* This polygon leaves two opaque sides with an opening down the middle. */
+@keyframes doors-open{
+ from{clip-path:polygon(0 0,50% 0,50% 100%,50% 100%,50% 0,100% 0,100% 100%,0 100%)}
+ to{clip-path:polygon(0 0,0 0,0 100%,100% 100%,100% 0,100% 0,100% 100%,0 100%)}
 }
-@keyframes transit-depart{from{transform:translateX(0)}to{transform:translateX(var(--departure))}}
-@keyframes transit-arrive{from{transform:translateX(var(--arrival))}to{transform:translateX(0)}}
+@keyframes doors-close{from{clip-path:inset(0 0%)}to{clip-path:inset(0 50%)}}
+.mode-edges{display:none}
+html[data-motion-running] .mode-edges{
+ display:block;position:fixed;inset:0;z-index:21;pointer-events:none;overflow:hidden;contain:strict
+}
+.mode-edges::before,.mode-edges::after{
+ content:"";position:absolute;inset-block:0;left:calc(50vw - 5px);width:10px;
+ background:linear-gradient(90deg,transparent,var(--door-glow) 36%,var(--door-core) 49% 51%,var(--door-glow) 64%,transparent);
+ animation:var(--door-light) var(--door-duration) var(--door-ease) both,edge-glimmer var(--door-duration) linear both
+}
+.mode-edges::before{--outer:-50vw}
+.mode-edges::after{--outer:50vw}
+@keyframes edge-out{from{transform:translateX(0)}to{transform:translateX(var(--outer))}}
+@keyframes edge-in{from{transform:translateX(var(--outer))}to{transform:translateX(0)}}
+@keyframes edge-glimmer{0%,100%{opacity:0}14%,82%{opacity:.9}}
+
+/* Browsers without viewport snapshots blend the shared surfaces for the same beat. */
+html[data-motion-fallback]:is([data-motion=to-bus],[data-motion=to-rail]) :is(body,.wrap>header,.brand-icon,.brand-icon g,.clock,.top-actions button,.hero-copy h1,.hero-copy p,.footer){
+ transition:color var(--door-duration) var(--door-ease),background-color var(--door-duration) var(--door-ease),border-color var(--door-duration) var(--door-ease),fill var(--door-duration) var(--door-ease)
+}
+html[data-motion-fallback]:is([data-motion=to-bus],[data-motion=to-rail]) :is(.ambient-network,.bus-ambient){
+ transition:opacity var(--door-duration) var(--door-ease),visibility var(--door-duration)
+}
 
 /* Retract the old palette. Both sides of the moving edge retain full contrast. */
 html:is([data-motion=to-dark],[data-motion=to-light])::view-transition-old(transit-scene){
@@ -85,6 +119,7 @@ html:is([data-motion=to-dark],[data-motion=to-light])::view-transition-old(trans
 .top-actions :is(#busModeButton,#themeButton):active .icon{transform:scale(.88)}
 @media(prefers-reduced-motion:reduce){
  html[data-motion]::view-transition-group(transit-scene),html[data-motion]::view-transition-old(transit-scene){animation:none}
+ html[data-motion-running] .mode-edges{display:none}
 }
 
 .hero{isolation:isolate}
@@ -296,7 +331,7 @@ html[data-theme=dark] .brand-icon{--logo-accent:#efb786}
 .footer{flex-wrap:wrap}
 .footer-credit{flex-basis:100%;margin:0;font-family:var(--sans);font-size:14px;letter-spacing:.02em;line-height:1.7;color:var(--ink)}
 /* Keep the footer readable when install/update actions appear or disappear. */
-.footer{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px 32px;padding:26px 0 max(28px,env(safe-area-inset-bottom));align-items:start;font-size:13px}
+.footer{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px 32px;padding:26px 0 calc(16px + env(safe-area-inset-bottom,0px));align-items:start;font-size:13px}
 .footer>div:first-child{min-width:0;line-height:1.8}
 .footer-links{max-width:none;justify-content:flex-end;gap:8px 20px;max-width:460px}
 .footer-links>span{flex-basis:100%;text-align:right;line-height:1.8}
@@ -309,17 +344,19 @@ html[data-theme=dark] .brand-icon{--logo-accent:#efb786}
  .footer-credit{padding-top:16px}
 }
 
-.back-to-top{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:max(22px,env(safe-area-inset-bottom));z-index:20;width:46px;height:46px;display:grid;place-items:center;border:1px solid var(--glass-edge);border-radius:16px;background:var(--paper);color:var(--ink);box-shadow:0 6px 24px #0002,inset 0 1px 0 var(--glass-edge);opacity:0;visibility:hidden;pointer-events:none;transform:translateY(12px) scale(.92);transition:opacity .26s ease,transform .32s cubic-bezier(.22,1,.36,1),visibility .26s}
+:root{--top-button-size:46px;--top-button-right:max(18px,env(safe-area-inset-right,0px))}
+.back-to-top{position:fixed;right:var(--top-button-right);bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:20;width:var(--top-button-size);height:var(--top-button-size);display:grid;place-items:center;border:1px solid var(--glass-edge);border-radius:16px;background:var(--paper);color:var(--ink);box-shadow:0 6px 24px #0002,inset 0 1px 0 var(--glass-edge);opacity:0;visibility:hidden;pointer-events:none;transform:translateY(12px) scale(.92);transition:opacity .26s ease,transform .32s cubic-bezier(.22,1,.36,1),visibility .26s}
 .back-to-top.is-visible{opacity:1;visibility:visible;pointer-events:auto;transform:translateY(0) scale(1)}
 .back-to-top svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .back-to-top:active{transform:scale(.93)}
-.footer{padding-bottom:max(84px,calc(env(safe-area-inset-bottom) + 72px))}
+.footer-credit{padding-inline-end:calc(var(--top-button-size) + var(--top-button-right) + 4px)}
 @media(prefers-reduced-motion:reduce){.back-to-top{transition:none}}
 @media print{.back-to-top{display:none}}
 
 </style>
 </head>
 <body>
+<div class="mode-edges" aria-hidden="true"></div>
 <div class="ambient-network" id="ambientNetwork" aria-hidden="true" inert>
  <svg class="ambient-map" viewBox="0 0 1440 1100" preserveAspectRatio="xMidYMid slice" focusable="false">
   <defs>
@@ -565,6 +602,7 @@ const AtelierMotion=(()=>{
  function request(kind,update){
   active?.stop();
   if(reduced.matches||document.hidden){update();return;}
+  const isMode=kind==='to-bus'||kind==='to-rail';
   let transition=null,timer,committed=false,resolveDone;
   const effects=[];
   const run={
@@ -580,32 +618,29 @@ const AtelierMotion=(()=>{
    if(active!==run)return;
    clearTimeout(timer);
    for(const effect of effects)effect.cancel();
+   delete root.dataset.motionRunning;
+   delete root.dataset.motionFallback;
    delete root.dataset.motionLive;
    delete root.dataset.motion;
-   root.style.removeProperty('--chrome-bottom');
    active=null;
    resolveDone();
   }
   function fallback(){
+   root.dataset.motionFallback='';
    commit();
-   const isMode=kind==='to-bus'||kind==='to-rail';
-   const offsets=isMode?(kind==='to-bus'?[32,70]:[-32,-70]):[];
-   const items=isMode?['.hero-copy',kind==='to-bus'?'.bus-hero-art':'.rail-hero-art']:['#themeButton .icon'];
-   // Keep the moving fallback local, even when a page contains a long stop list.
-   for(const [i,selector] of items.entries()){
-    const element=document.querySelector(selector);
-    if(!element?.animate)continue;
-    const from=isMode?'translateX('+offsets[i]+'px)':'rotate('+(kind==='to-dark'?-88:88)+'deg) scale(.72)';
-    const to=isMode?'translateX(0)':'rotate(0) scale(1)';
-    effects.push(element.animate([{transform:from},{transform:to}],{duration:360,easing:'cubic-bezier(.18,.8,.22,1)'}));
+   if(isMode){
+    // Existing header and canvas colours interpolate on the live page.
+    clearTimeout(timer);
+    timer=setTimeout(finish,480);
+    return;
    }
+   const icon=document.querySelector('#themeButton .icon');
+   if(!icon?.animate){finish();return;}
+   const angle=kind==='to-dark'?-88:88;
+   effects.push(icon.animate([{transform:'rotate('+angle+'deg) scale(.72)'},{transform:'none'}],{duration:360,easing:'cubic-bezier(.18,.8,.22,1)'}));
    Promise.allSettled(effects.map(effect=>effect.finished)).then(finish);
   }
   active=run;
-  if(kind==='to-bus'||kind==='to-rail'){
-   const bottom=document.querySelector('.wrap>header').getBoundingClientRect().bottom;
-   root.style.setProperty('--chrome-bottom',Math.max(0,bottom)+'px');
-  }
   root.dataset.motion=kind;
   // A suspended compositor or abandoned document must release every snapshot.
   timer=setTimeout(()=>{if(active===run)run.stop();},1400);
@@ -616,7 +651,10 @@ const AtelierMotion=(()=>{
      if(active===run)root.dataset.motionLive='';
      commit();
     });
-    transition.ready.catch(()=>{});
+    transition.ready.then(()=>{
+     // Start the snapshot and the two fine door edges on the same rendered frame.
+     if(active===run&&isMode)root.dataset.motionRunning='';
+    },()=>{});
     transition.finished.then(()=>{commit();finish();},()=>{commit();finish();});
     return;
    }catch{/* Older engines can expose the method without supporting this capture. */}
