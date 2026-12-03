@@ -2,7 +2,7 @@
 <html lang="zh-Hant-HK">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -57,6 +57,29 @@ html[data-motion=theme]::view-transition-group(root){animation-duration:0s}
 
 html[data-motion=theme]::view-transition{pointer-events:none}
 
+/* Search stays within the visible area above the software keyboard. */
+dialog.search-picker{position:fixed;inset:auto;margin:0;top:var(--picker-top,8px);left:var(--picker-left,8px);width:var(--picker-width,calc(100% - 16px));height:var(--picker-height,calc(100dvh - 16px));max-width:none;max-height:none;border:1px solid var(--line);border-radius:20px;animation:none;overflow:hidden}
+.search-picker .dialog-shell{height:100%;max-height:none;min-height:0;padding-bottom:0;overflow:hidden}
+.search-picker .dialog-head,.search-picker .search-wrap,.search-picker .bus-search,.search-picker .bus-filters,.search-picker .bus-load-status{flex-shrink:0}
+.search-picker .dialog-head{padding:16px 18px 12px}
+.search-picker .search-wrap{margin:0 18px 12px}
+.search-picker .station-list,.search-picker #busRouteList{flex:1 1 0;min-height:0;max-height:none;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;padding-bottom:12px;scrollbar-gutter:stable}
+.search-picker .line-filter{padding:0 18px 10px}
+.search-picker .bus-search{margin:0 18px 10px}
+.search-picker .bus-filters{margin:0 18px 8px;flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}
+.search-picker .bus-filter{flex-shrink:0}
+.search-picker .bus-load-status{margin:0 18px 8px}
+.search-picker #busRouteList{margin:0 10px}
+.search-picker .bus-catalog-alert{margin:0 18px;padding:8px 0;max-height:80px;overflow:auto;flex-shrink:0}
+.search-picker.picker-compact .dialog-head{padding:10px 16px 8px}
+.search-picker.picker-compact .dialog-head h2{font-size:18px}
+.search-picker.picker-compact .search-wrap,.search-picker.picker-compact .bus-search{padding:8px 11px;margin-bottom:8px}
+.search-picker .station-option{min-height:58px}
+.bus-open-routes{width:100%;display:flex;align-items:center;gap:12px;text-align:left;padding:16px;border:1px solid var(--line);border-radius:13px;background:var(--bg);min-height:76px}
+.bus-open-routes strong{display:block;font-size:20px;font-weight:500}.bus-open-routes small{display:block;font-size:13px;color:var(--muted);line-height:1.5;margin-top:3px}
+.bus-open-routes>span:last-child{min-width:0;overflow-wrap:anywhere}
+@media(max-width:380px){.search-picker .station-list{grid-template-columns:1fr}.search-picker .dialog-head h2{font-size:18px}}
+
 </style>
 </head>
 <body>
@@ -102,12 +125,7 @@ html[data-motion=theme]::view-transition{pointer-events:none}
  <aside class="sidebar">
   <section class="search-card" aria-labelledby="busSearchTitle">
    <h2 id="busSearchTitle"><span id="busFormIcon"></span>等一班，剛好的車。</h2>
-   <label class="sr-only" for="busRouteSearch">搜尋巴士路線編號或目的地</label>
-   <div class="bus-search bus-route-search"><span id="busSearchIcon"></span><input type="search" id="busRouteSearch" placeholder="路線編號，例如 269D" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="50"></div>
-   <div class="bus-filters" id="busCompanyFilters" aria-label="按巴士公司篩選"></div>
-   <div class="bus-load-status" id="busCatalogStatus" role="status">開啟後載入巴士路線。</div>
-   <div class="bus-route-list" id="busRouteList" aria-label="巴士路線搜尋結果"></div>
-   <div id="busCatalogAlert" class="bus-catalog-alert" hidden></div>
+   <button type="button" class="bus-open-routes" id="busOpenRoutes" aria-haspopup="dialog" aria-controls="busRouteDialog"><span id="busOpenSearchIcon"></span><span><strong id="busSelectedRouteLabel">搜尋巴士路線</strong><small id="busSelectedRouteHint">輸入編號或目的地，即時顯示列表</small></span></button>
    <section class="bus-favorites" id="busFavorites" hidden><div class="small-label">收藏的上車站</div><div class="bus-favorites-list" id="busFavoritesList"></div></section>
   </section>
   <div class="aside-note"><span id="busNoteIcon"></span><span>先選路線及方向，再選上車站。同號碼、不同營辦商的路線會分開顯示。</span></div>
@@ -115,9 +133,17 @@ html[data-motion=theme]::view-transition{pointer-events:none}
  <section class="bus-display-panel" id="busBoard" aria-label="巴士到站時刻"></section>
 </main>
 
+<dialog id="busRouteDialog" class="search-picker" aria-labelledby="busRouteDialogTitle"><div class="dialog-shell"><div class="dialog-head"><h2 id="busRouteDialogTitle">搭哪一條巴士路線？</h2><button type="button" class="icon-btn close-dialog" aria-label="關閉巴士路線選單"></button></div>   <label class="sr-only" for="busRouteSearch">搜尋巴士路線編號或目的地</label>
+   <div class="bus-search bus-route-search"><span id="busSearchIcon"></span><input type="search" id="busRouteSearch" enterkeyhint="search" placeholder="路線編號，例如 269D" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="50"></div>
+   <div class="bus-filters" id="busCompanyFilters" aria-label="按巴士公司篩選"></div>
+   <div class="bus-load-status" id="busCatalogStatus" role="status">開啟後載入巴士路線。</div>
+   <div class="bus-route-list" id="busRouteList" aria-label="巴士路線搜尋結果"></div>
+   <div id="busCatalogAlert" class="bus-catalog-alert" hidden></div>
+</div></dialog>
+
 <footer class="footer"><div><span class="footer-brand">軌跡</span><br>Every journey has a rhythm.</div><div class="footer-links"><span>香港鐵路與巴士 · 非官方個人工具</span><button id="installAppButton" type="button">安裝 App</button><button id="updateAppButton" type="button" hidden>更新至新版</button><button id="sourceButton">資料與說明</button><a href="https://www.mtr.com.hk/ch/customer/jp/index.php" target="_blank" rel="noopener noreferrer">港鐵官網</a></div></footer>
 </div>
-<dialog id="stationDialog" aria-labelledby="stationDialogTitle"><div class="dialog-shell"><div class="dialog-head"><h2 id="stationDialogTitle">選擇出發車站</h2><button class="icon-btn close-dialog" aria-label="關閉車站選單"></button></div><div class="search-wrap"><span id="dialogSearchIcon"></span><input id="stationSearch" type="search" placeholder="搜尋車站、中英文或代碼" autocomplete="off" aria-label="搜尋車站"></div><div class="line-filter" id="lineFilters" aria-label="按路線篩選"></div><div class="station-list" id="stationList"></div></div></dialog>
+<dialog id="stationDialog" class="search-picker" aria-labelledby="stationDialogTitle"><div class="dialog-shell"><div class="dialog-head"><h2 id="stationDialogTitle">選擇出發車站</h2><button class="icon-btn close-dialog" aria-label="關閉車站選單"></button></div><div class="search-wrap"><span id="dialogSearchIcon"></span><input id="stationSearch" type="search" enterkeyhint="search" placeholder="搜尋車站、中英文或代碼" autocomplete="off" aria-label="搜尋車站"></div><div class="line-filter" id="lineFilters" aria-label="按路線篩選"></div><div class="station-list" id="stationList"></div></div></dialog>
 <dialog id="aboutDialog" aria-labelledby="aboutTitle"><div class="dialog-shell"><div class="dialog-head"><h2 id="aboutTitle">每段旅程，都有依據。</h2><button class="icon-btn close-dialog" aria-label="關閉使用說明"></button></div><div class="info-body">
  <p class="info-accent">軌跡把鐵路路線與巴士到站放在一起，讓每一程更從容。</p>
  <h3>預計最快，怎樣比較？</h3><p>讀取港鐵網頁提供的路線方案，按其預計總時間排序；有服務影響的方案會放後並標示。時間以一般服務情況估算，可能已包含候車及轉乘，所以不會再把實時候車時間加進總時間。這不是根據整段旅程實時班次計算的最快路線，也不保證趕及尾班車。</p>
@@ -253,6 +279,18 @@ const AtelierMotion=(()=>{
 })();
 
 </script>
+<script>'use strict';
+const SearchPicker=(()=>{
+ let frame=0;
+ function geometry(view){const gap=8,width=Math.max(0,Math.min(580,view.width-gap*2)),height=Math.max(0,Math.min(720,view.height-gap*2));return {left:view.left+(view.width-width)/2,top:view.top+gap,width,height};}
+ function fit(){frame=0;const v=window.visualViewport,g=geometry({width:v?.width||innerWidth,height:v?.height||innerHeight,left:v?.offsetLeft||0,top:v?.offsetTop||0});document.querySelectorAll('dialog.search-picker[open]').forEach(d=>{for(const key of ['top','left','width','height'])d.style.setProperty('--picker-'+key,g[key]+'px');d.classList.toggle('picker-compact',g.height<460);});}
+ function schedule(){if(!frame)frame=requestAnimationFrame(fit);}
+ window.visualViewport?.addEventListener('resize',schedule);window.visualViewport?.addEventListener('scroll',schedule);window.addEventListener('resize',schedule);
+ function open(dialog,input){dialog.classList.add('search-picker');dialog.showModal();fit();input.focus({preventScroll:true});schedule();}
+ function close(dialog){if(dialog.contains(document.activeElement))document.activeElement.blur();dialog.close();}
+ return {open,close,geometry};
+})();
+</script>
 <script id="rail-app">
 'use strict';
 (() => {
@@ -281,12 +319,12 @@ const AtelierMotion=(()=>{
  function updateFields(){for(const [key,id]of[['from',from],['to',to]]){const s=C.station(id);$(key+'Name').textContent=s.name;$(key+'En').textContent=s.nameEN;$(key+'Button').setAttribute('aria-label',(key==='from'?'出發站：':'到達站：')+s.name+'，按下更改');}$('formError').hidden=true;}
  function renderRecents(){const root=$('recentList');if(!recent.length){root.innerHTML='<span class="small-label">搜尋後，會記住你的旅程。</span>';return;}root.innerHTML=recent.map((p,i)=>`<button class="recent" type="button" data-recent="${i}" aria-label="查詢${e(stationName(p[0]))}往${e(stationName(p[1]))}">${icon('clock')}<span>${e(stationName(p[0]))}</span><i class="divider-mini"></i><span>${e(stationName(p[1]))}</span></button>`).join('');root.querySelectorAll('button').forEach(b=>b.onclick=()=>{[from,to]=recent[Number(b.dataset.recent)];updateFields();search();});}
  function remember(pair){recent=[pair,...recent.filter(p=>p[0]!==pair[0]||p[1]!==pair[1])].slice(0,4);store.set('recent',recent);store.set('last',pair);renderRecents();}
- function openPicker(field){selectedField=field;filterLine='all';$('stationDialogTitle').textContent=field==='from'?'從哪一站出發？':'想去哪一站？';$('stationSearch').value='';renderFilters();renderStations();$('stationDialog').showModal();$('stationSearch').focus();}
+ function openPicker(field){selectedField=field;filterLine='all';$('stationDialogTitle').textContent=field==='from'?'從哪一站出發？':'想去哪一站？';$('stationSearch').value='';renderFilters();renderStations();SearchPicker.open($('stationDialog'),$('stationSearch'));}
  function renderFilters(){const ls=[{ID:'all',name:'全部車站'},...C.catalog.lines];$('lineFilters').innerHTML=ls.map(l=>`<button type="button" class="filter" data-line="${e(l.ID)}" aria-pressed="${String(l.ID)===filterLine}">${l.color?`<i class="line-dot" style="--route-color:#${e(l.color)}"></i>`:''}${e(l.name)}</button>`).join('');$('lineFilters').querySelectorAll('button').forEach(b=>b.onclick=()=>{filterLine=b.dataset.line;renderFilters();renderStations();});}
  function renderStations(){const q=$('stationSearch').value.trim().toLowerCase().replace(/\s/g,''),current=selectedField==='from'?from:to;let items=[...C.aliases.values()].filter(s=>(filterLine==='all'||s.lineIDs.map(String).includes(filterLine))&&[s.name,s.nameSC,s.nameEN,s.alias].some(t=>String(t).toLowerCase().replace(/\s/g,'').includes(q)));if(filterLine!=='all'){const order=C.line(filterLine).stationIDs.map(id=>C.station(id)?.alias);items.sort((a,b)=>order.indexOf(a.alias)-order.indexOf(b.alias));}else if(!q){const common=['TIS','CEN','TUM','HOK','ADM','SHT','MOK','KOT'];items.sort((a,b)=>{let ai=common.indexOf(a.alias),bi=common.indexOf(b.alias);return (ai<0?999:ai)-(bi<0?999:bi)||a.nameEN.localeCompare(b.nameEN);});}
  $('stationList').innerHTML=items.length?items.map(s=>`<button class="station-option" data-station="${s.ID}" aria-current="${C.station(current).alias===s.alias}"><span><strong>${e(s.name)}</strong><small>${e(s.nameEN)}</small></span><span class="station-colors" aria-hidden="true">${s.lineIDs.map(id=>C.line(id)).filter(Boolean).map(l=>`<i style="background:#${e(l.color)}"></i>`).join('')}</span></button>`).join(''):'<div class="no-station">找不到這個車站，試試中文、英文或車站代碼。</div>';
- $('stationList').scrollTop=0;$('stationList').querySelectorAll('button').forEach(b=>b.onclick=()=>{if(selectedField==='from')from=Number(b.dataset.station);else to=Number(b.dataset.station);updateFields();$('stationDialog').close();if(activePair&&(from!==activePair[0]||to!==activePair[1]))$('searchLabel').textContent='查詢新的旅程';});}
- $('fromButton').onclick=()=>openPicker('from');$('toButton').onclick=()=>openPicker('to');$('stationSearch').oninput=renderStations;
+ $('stationList').scrollTop=0;$('stationList').querySelectorAll('button').forEach(b=>b.onclick=()=>{if(selectedField==='from')from=Number(b.dataset.station);else to=Number(b.dataset.station);updateFields();SearchPicker.close($('stationDialog'));if(activePair&&(from!==activePair[0]||to!==activePair[1]))$('searchLabel').textContent='查詢新的旅程';});}
+ $('fromButton').onclick=()=>openPicker('from');$('toButton').onclick=()=>openPicker('to');$('stationSearch').oninput=renderStations;$('stationSearch').addEventListener('compositionend',renderStations);
  $('swapButton').onclick=()=>{[from,to]=[to,from];updateFields();search();};
  $('journeyForm').onsubmit=ev=>{ev.preventDefault();search();};
  function clearEta(){clearTimeout(etaTimer);etaController?.abort();etaSeq++;etaState=null;etaBusy=false;}
@@ -386,7 +424,7 @@ const BusCore = (() => {
   return [];
  }
  function groups(routes){const map=new Map();for(const r of routes){const id=r.co+':'+r.route;if(!map.has(id))map.set(id,{id,co:r.co,route:r.route,variants:[]});map.get(id).variants.push(r);}return [...map.values()].sort((a,b)=>compare(a.route,b.route)||compare(a.co,b.co));}
- function search(groups,query,co='all'){const q=norm(query);return groups.filter(g=>(co==='all'||co===g.co)&&(!q||norm(g.route).includes(q)||g.variants.some(v=>norm(v.label+' '+v.en).includes(q)))).sort((a,b)=>{
+ function search(groups,query,co='all'){const q=norm(query),routeQuery=/^[A-Z0-9]+$/.test(q)&&(q.length===1||/\d/.test(q));return groups.filter(g=>(co==='all'||co===g.co)&&(!q||norm(g.route).includes(q)||(!routeQuery&&g.variants.some(v=>norm(v.label+' '+v.en).includes(q))))).sort((a,b)=>{
   const score=g=>norm(g.route)===q?0:norm(g.route).startsWith(q)?1:2;return score(a)-score(b)||compare(a.route,b.route)||compare(a.co,b.co);
  });}
  function stopList(co,p){return co==='NLB'?(p.stops||[]).map((s,i)=>({id:String(s.stopId),seq:i+1,name:s.stopName_c,en:s.stopName_e,location:s.stopLocation_c,lat:Number(s.latitude),lng:Number(s.longitude),partial:Number(s.someDepartureObserveOnly)===1})):[];}
@@ -508,20 +546,21 @@ const BusService=(()=>{
  }
  let modeIntent=false;
  $('busModeButton').onclick=()=>{modeIntent=!modeIntent;const next=modeIntent;AtelierMotion.mode(()=>setMode(next),next);};$('busModeButton').innerHTML=icon('bus')+'<span>巴士到站</span>';$('busFormIcon').innerHTML=icon('bus');$('busSearchIcon').innerHTML=icon('search');$('busNoteIcon').innerHTML=icon('info');
- function renderFilters(){$('busCompanyFilters').innerHTML=[['all','全部'],...Object.entries(B.companies).map(([k,v])=>[k,k==='NLB'?'嶼巴':v.name])].map(([key,name])=>`<button class="bus-filter" data-co="${key}" aria-pressed="${coFilter===key}">${e(name)}</button>`).join('');$('busCompanyFilters').querySelectorAll('button').forEach(b=>b.onclick=()=>{coFilter=b.dataset.co;limit=35;renderFilters();renderSearch();});}
+ function renderFilters(){$('busCompanyFilters').innerHTML=[['all','全部'],...Object.entries(B.companies).map(([k,v])=>[k,k==='NLB'?'嶼巴':v.name])].map(([key,name])=>`<button class="bus-filter" data-co="${key}" aria-pressed="${coFilter===key}">${e(name)}</button>`).join('');$('busCompanyFilters').querySelectorAll('button').forEach(b=>b.onclick=()=>{coFilter=b.dataset.co;limit=35;renderFilters();renderSearch();$('busRouteList').scrollTop=0;});}
  function regroup(){all=Object.values(sources).flat();grouped=B.groups(all);renderSearch();}
  async function loadCatalog(force=false){if(catalogBusy)return;catalogBusy=true;for(const co of Object.keys(statuses))if(co!=='MTRB'&&(force||!sources[co].length))statuses[co]='loading';renderSearch();
   await Promise.allSettled(['KMB','CTB','NLB'].map(async co=>{if(!force&&sources[co].length)return;try{sources[co]=await A.catalog(co,force);statuses[co]='ok';}catch{statuses[co]='error';}regroup();}));catalogBusy=false;regroup();
-  if(!restored&&last?.key){restored=true;const v=all.find(r=>r.key===last.key);if(v&&enabled&&!selectedGroup&&!$('busRouteSearch').value.trim()){$('busRouteSearch').value=v.route;chooseGroup(v.co+':'+v.route,{key:v.key,id:last.stopId,seq:last.seq},false);}}
+  if(!restored&&last?.key){restored=true;const v=all.find(r=>r.key===last.key);if(v&&enabled&&!selectedGroup&&!$('busRouteSearch').value.trim()&&!$('busRouteDialog').open){$('busRouteSearch').value=v.route;chooseGroup(v.co+':'+v.route,{key:v.key,id:last.stopId,seq:last.seq},false);}}
  }
  function renderSearch(){const results=B.search(grouped,$('busRouteSearch').value,coFilter);const loading=Object.values(statuses).includes('loading');const failed=Object.keys(statuses).filter(c=>statuses[c]==='error');$('busCatalogStatus').textContent=(loading?'正在連接官方路線… · ':'')+results.length+' 條路線'+($('busRouteSearch').value?'符合搜尋':'可供搜尋');
   $('busRouteList').innerHTML=results.length?results.slice(0,limit).map(g=>`<button class="bus-route-choice" data-group="${e(g.id)}" aria-pressed="${selectedGroup?.id===g.id}" aria-label="選擇${e(B.companies[g.co].name)} ${e(g.route)}"><span class="bus-route-no">${e(g.route)}<i class="bus-co-line" style="--co-color:${B.companies[g.co].color}"></i></span><span><span class="bus-route-dest">${e(g.variants[0].orig)}<span style="color:var(--muted)"> — </span>${e(g.variants[0].dest)}</span><span class="bus-route-company">${e(B.companies[g.co].name)}</span></span></button>`).join('')+(results.length>limit?'<button class="bus-more" id="busMoreRoutes">顯示更多路線</button>':''):`<div class="bus-empty-list">${loading?'正在載入路線，請稍候。':'找不到這條路線。試試完整編號，或切換「全部」。'}</div>`;
   $('busRouteList').querySelectorAll('[data-group]').forEach(b=>b.onclick=()=>chooseGroup(b.dataset.group));if($('busMoreRoutes'))$('busMoreRoutes').onclick=()=>{limit+=60;renderSearch();};$('busCatalogAlert').hidden=!failed.length;$('busCatalogAlert').innerHTML=failed.length?`${failed.map(c=>e(B.companies[c].name)).join('、')}的目錄暫未載入，搜尋結果尚未齊全。<button id="busRetryCatalog">重新連接</button>`:'';if($('busRetryCatalog'))$('busRetryCatalog').onclick=()=>loadCatalog(true);
  }
- $('busRouteSearch').oninput=()=>{limit=35;renderSearch();};$('busRouteSearch').addEventListener('keydown',ev=>{if(ev.key==='Enter'){clearTimeout(searchTimer);renderSearch();const g=B.search(grouped,$('busRouteSearch').value,coFilter),exact=g.filter(x=>B.norm(x.route)===B.norm($('busRouteSearch').value));if(exact.length===1)chooseGroup(exact[0].id);else if(g.length===1)chooseGroup(g[0].id);}});
- function placeholder(){$('busBoard').innerHTML=`<div class="bus-placeholder"><div class="bus-placeholder-icon">${icon('bus')}</div><div class="eyebrow">YOUR NEXT CONNECTION</div><h2>從熟悉的街角出發。</h2><p>搜尋巴士編號，選擇前往方向及上車地點。下一班、再下一班，都放在同一張時刻表裡。</p><div class="bus-quick" aria-label="快速搜尋路線">${['269D','969','E37','B2','K73'].map(n=>`<button data-quick="${n}">${n}</button>`).join('')}</div><p class="bus-scope-note">九巴／龍運 · 城巴 · 新大嶼山巴士 · 港鐵巴士</p></div>`;$('busBoard').querySelectorAll('[data-quick]').forEach(b=>b.onclick=()=>{$('busRouteSearch').value=b.dataset.quick;coFilter='all';renderFilters();renderSearch();const gs=B.search(grouped,b.dataset.quick);const exact=gs.filter(g=>g.route===b.dataset.quick);if(exact.length===1)chooseGroup(exact[0].id);else $('busRouteSearch').focus();});}
+ function refreshRouteSearch(){limit=35;renderSearch();$('busRouteList').scrollTop=0;}
+ $('busRouteSearch').oninput=refreshRouteSearch;$('busRouteSearch').addEventListener('keydown',ev=>{if(ev.key==='Enter'&&!ev.isComposing){ev.preventDefault();clearTimeout(searchTimer);renderSearch();const g=B.search(grouped,$('busRouteSearch').value,coFilter),exact=g.filter(x=>B.norm(x.route)===B.norm($('busRouteSearch').value));if(exact.length===1)chooseGroup(exact[0].id);else if(g.length===1)chooseGroup(g[0].id);}});
+ function placeholder(){$('busBoard').innerHTML=`<div class="bus-placeholder"><div class="bus-placeholder-icon">${icon('bus')}</div><div class="eyebrow">YOUR NEXT CONNECTION</div><h2>從熟悉的街角出發。</h2><p>搜尋巴士編號，選擇前往方向及上車地點。下一班、再下一班，都放在同一張時刻表裡。</p><div class="bus-quick" aria-label="快速搜尋路線">${['269D','969','E37','B2','K73'].map(n=>`<button data-quick="${n}">${n}</button>`).join('')}</div><p class="bus-scope-note">九巴／龍運 · 城巴 · 新大嶼山巴士 · 港鐵巴士</p></div>`;$('busBoard').querySelectorAll('[data-quick]').forEach(b=>b.onclick=()=>{$('busRouteSearch').value=b.dataset.quick;coFilter='all';renderFilters();renderSearch();const gs=B.search(grouped,b.dataset.quick);const exact=gs.filter(g=>g.route===b.dataset.quick);if(exact.length===1)chooseGroup(exact[0].id);else SearchPicker.open($('busRouteDialog'),$('busRouteSearch'));});}
  function variantLabel(v){return v.label+(v.special?(v.co==='KMB'?' · 特別班次 '+v.service:' · 特別班次'):'');}
- function chooseGroup(id,restore,scroll=true){selectedGroup=grouped.find(g=>g.id===id);if(!selectedGroup)return;const picked=selectedGroup.variants.find(v=>v.key===restore?.key)||selectedGroup.variants.find(v=>!v.special)||selectedGroup.variants[0];renderSearch();chooseVariant(picked.key,restore);if(scroll)scrollBoard();}
+ function chooseGroup(id,restore,scroll=true){selectedGroup=grouped.find(g=>g.id===id);if(!selectedGroup)return;SearchPicker.close($('busRouteDialog'));$('busSelectedRouteLabel').textContent=selectedGroup.route+' · '+B.companies[selectedGroup.co].name;$('busSelectedRouteHint').textContent='按下更改路線';const picked=selectedGroup.variants.find(v=>v.key===restore?.key)||selectedGroup.variants.find(v=>!v.special)||selectedGroup.variants[0];renderSearch();chooseVariant(picked.key,restore);if(scroll)scrollBoard();}
  async function chooseVariant(key,restore){const next=selectedGroup?.variants.find(v=>v.key===key);if(!next)return;stopCtl?.abort();stopCtl=new AbortController();const signal=stopCtl.signal,token=++routeToken;stopETA();variant=next;selectedStop=null;stopRows=[];stopError='';boardBusy=true;renderBoard();
   try{const rows=await A.stops(next,signal);if(signal.aborted||token!==routeToken)return;stopRows=rows;if(!rows.length)stopError='官方未提供這個方向的車站。請選擇另一個方向，或稍後重試。';}
   catch(err){if(signal.aborted||token!==routeToken)return;stopError=errorText(err);}
@@ -555,6 +594,7 @@ const BusService=(()=>{
   if(!$('busNextCount'))$('busEtaContent').innerHTML=template;else{const doc=new DOMParser().parseFromString(template,'text/html');for(const id of ['busNextCount','busNextClock','busEtaType','busEtaRemark','busNextList','busUpdateInfo']){const old=$(id),next=doc.getElementById(id);if(old&&next){if(old.innerHTML!==next.innerHTML)old.innerHTML=next.innerHTML;old.className=next.className;}}const location=$('busEtaContent').querySelector('.bus-eta-location'),nextLocation=doc.querySelector('.bus-eta-location');if(location.textContent!==nextLocation.textContent)location.textContent=nextLocation.textContent;}
  }
  document.addEventListener('visibilitychange',()=>{if(document.hidden){clearTimeout(etaTimer);etaCtl?.abort();etaToken++;etaBusy=false;}else if(enabled&&selectedStop)loadETA(true);});window.addEventListener('offline',()=>{if(enabled){stopETA();message('目前沒有網絡','恢復連線後會重新取得巴士資料。',true);}});window.addEventListener('online',()=>{if(enabled){if(Object.values(statuses).includes('error'))loadCatalog(true);if(selectedStop)loadETA(true);}});setInterval(()=>{if(enabled&&!document.hidden)renderETA();},1000);
+ $('busOpenSearchIcon').innerHTML=icon('search');$('busOpenRoutes').onclick=()=>{$('busRouteSearch').value='';coFilter='all';limit=35;renderFilters();refreshRouteSearch();SearchPicker.open($('busRouteDialog'),$('busRouteSearch'));};$('busRouteSearch').addEventListener('compositionend',refreshRouteSearch);
  renderFilters();regroup();renderFavorites();placeholder();
 })();
 
