@@ -3,6 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="軌跡">
 <meta name="theme-color" content="#edf1f0">
 <meta name="description" content="軌跡：香港鐵路路線與巴士實時到站指南，搜尋路線、選擇車站，從容出發。">
 <title>軌跡 Rail Atelier · 香港鐵路與巴士指南</title>
@@ -31,6 +35,15 @@ dialog{border:1px solid var(--line);border-radius:24px;padding:0;background:var(
 @media(max-width:600px){.bus-summary{grid-template-columns:minmax(0,1fr)}.bus-service-card{display:grid;grid-template-columns:1fr auto;gap:0 14px}.bus-service-top{grid-column:1/-1}.bus-service-number{grid-column:2;grid-row:2;align-self:center;margin:12px 0;font-size:50px}.bus-destination{grid-column:1;grid-row:2;align-self:center;margin:15px 0}.bus-direction{grid-column:1/-1}.bus-selected-stop{grid-column:1/-1;margin-top:15px;padding-top:13px}.bus-selected-stop strong{font-size:19px}.bus-next-count{font-size:51px}.bus-next-list li{grid-template-columns:58px minmax(0,1fr) auto;font-size:15px}.bus-next-list b{font-size:15px}.bus-arrivals-card{padding:22px}.bus-state{padding:18px 0}.bus-stop-list{max-height:420px}.bus-stop{padding-left:6px;padding-right:6px;gap:10px}.bus-stop-en{font-size:12px}.bus-scope-note{font-size:12px}}
 @media(max-width:480px){header #aboutButton{display:none}.top-actions{gap:7px}.clock{display:none}.mode-button{padding:8px 10px}.bus-favorites-list{grid-template-columns:1fr}.bus-route-choice{grid-template-columns:66px minmax(0,1fr)}.bus-route-dest{font-size:14px}.bus-selected-stop small{font-size:12px}.bus-next-count.is-word{font-size:26px}}
 @media(max-width:350px){.brand{gap:7px}.brand strong{font-size:21px}.brand-icon{width:31px;height:31px}.brand small{font-size:8px}.mode-button{font-size:12px;gap:5px;padding:8px}.mode-button .icon{width:16px}.bus-service-number{font-size:40px}.bus-destination{font-size:19px}.bus-service-card,.bus-arrivals-card{padding:19px}.bus-stops-title{align-items:flex-start}.bus-stops-title small{max-width:90px;text-align:right}.bus-placeholder h2{font-size:24px}}
+
+/* Equal action targets, independent of text and SVG baselines. */
+.bus-stop-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.bus-selected-stop .bus-stop-actions button,.bus-selected-stop .bus-stop-actions a{display:flex;flex:1 1 116px;min-width:0;min-height:44px;justify-content:center;align-items:center;gap:7px;padding:10px 12px;margin:0;border:1px solid #c2d4c34d;border-radius:12px;background:#ffffff08;color:#edf4ee;font-size:14px;line-height:1.4;text-decoration:none;white-space:nowrap}
+.bus-stop-actions .icon{width:18px;height:18px;flex:0 0 18px}
+.bus-selected-stop .bus-stop-actions button:hover,.bus-selected-stop .bus-stop-actions a:hover{background:#ffffff16}
+.install-dialog{width:min(440px,calc(100% - 32px));padding:28px;border:1px solid var(--line);border-radius:22px;background:var(--paper);color:var(--ink)}
+.install-dialog::backdrop{background:#10251db3}.install-dialog h2{margin-top:0;font:500 25px var(--serif)}.install-dialog p{font-size:15px}.install-dialog button{min-height:44px;padding:9px 18px;border:1px solid var(--line);border-radius:12px;background:var(--soft)}
+#installAppButton,#updateAppButton{min-height:44px;font-size:14px;text-decoration:underline;text-underline-offset:4px}
 
 /* One-shot transitions: no animated blur, no permanent compositor layers. */
 html[data-motion=theme]::view-transition-old(root),html[data-motion=theme]::view-transition-new(root){animation:none;mix-blend-mode:normal}
@@ -102,7 +115,7 @@ html[data-motion=theme]::view-transition{pointer-events:none}
  <section class="bus-display-panel" id="busBoard" aria-label="巴士到站時刻"></section>
 </main>
 
-<footer class="footer"><div><span class="footer-brand">軌跡</span><br>Every journey has a rhythm.</div><div class="footer-links"><span>香港鐵路與巴士 · 非官方個人工具</span><button id="sourceButton">資料與說明</button><a href="https://www.mtr.com.hk/ch/customer/jp/index.php" target="_blank" rel="noopener noreferrer">港鐵官網</a></div></footer>
+<footer class="footer"><div><span class="footer-brand">軌跡</span><br>Every journey has a rhythm.</div><div class="footer-links"><span>香港鐵路與巴士 · 非官方個人工具</span><button id="installAppButton" type="button">安裝 App</button><button id="updateAppButton" type="button" hidden>更新至新版</button><button id="sourceButton">資料與說明</button><a href="https://www.mtr.com.hk/ch/customer/jp/index.php" target="_blank" rel="noopener noreferrer">港鐵官網</a></div></footer>
 </div>
 <dialog id="stationDialog" aria-labelledby="stationDialogTitle"><div class="dialog-shell"><div class="dialog-head"><h2 id="stationDialogTitle">選擇出發車站</h2><button class="icon-btn close-dialog" aria-label="關閉車站選單"></button></div><div class="search-wrap"><span id="dialogSearchIcon"></span><input id="stationSearch" type="search" placeholder="搜尋車站、中英文或代碼" autocomplete="off" aria-label="搜尋車站"></div><div class="line-filter" id="lineFilters" aria-label="按路線篩選"></div><div class="station-list" id="stationList"></div></div></dialog>
 <dialog id="aboutDialog" aria-labelledby="aboutTitle"><div class="dialog-shell"><div class="dialog-head"><h2 id="aboutTitle">每段旅程，都有依據。</h2><button class="icon-btn close-dialog" aria-label="關閉使用說明"></button></div><div class="info-body">
@@ -524,7 +537,7 @@ const BusService=(()=>{
   const q=B.norm($('busStopSearch').value),rows=stopRows.filter(s=>B.norm(s.name+' '+s.en+' '+(s.location||'')+' '+s.seq).includes(q));
   $('busStopList').innerHTML=rows.length?rows.map(s=>`<button class="bus-stop${s.partial?' partial':''}" data-seq="${s.seq}" aria-pressed="${selectedStop?.seq===s.seq}" aria-label="第${s.seq}站 ${e(s.name)}"><span class="bus-stop-seq">${s.seq}</span><span><span class="bus-stop-name">${e(s.name)}</span><span class="bus-stop-en">${e(s.en)}</span>${s.location&&s.location!==s.name?`<span class="bus-stop-extra">${e(s.location)}</span>`:''}${s.partial?'<span class="bus-stop-extra">部分班次途經</span>':''}</span>${selectedStop?.seq===s.seq?`<span class="stop-tick">${icon('check')}</span>`:''}</button>`).join(''):'<div class="bus-empty-list">這個方向沒有符合的車站，試試其他站名。</div>';$('busStopList').querySelectorAll('[data-seq]').forEach(b=>b.onclick=()=>chooseStop(Number(b.dataset.seq)));
  }
- function chooseStop(seq,scroll=true){const s=stopRows.find(x=>x.seq===seq);if(!s)return;selectedStop=s;stopETA();const mapOK=s.lat>=22&&s.lat<=23&&s.lng>=113&&s.lng<=115;$('busSelectedStop').innerHTML=`<small>上車地點 · 第 ${s.seq} 站</small><strong>${e(s.name)}</strong><button id="busChangeStop">更改車站</button>${mapOK?`<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.lat+','+s.lng)}" target="_blank" rel="noopener noreferrer">${icon('pin')}查看地點</a>`:''}`;$('busChangeStop').onclick=focusStops;renderStops();renderFavoriteButton();$('busRefreshButton').disabled=false;storage.set('last',{key:variant.key,stopId:s.id,seq:s.seq});loadETA(true);announce('已選擇'+s.name+'，正在查詢'+variant.route+'的到站時間。');if(scroll)scrollBoard(true);}
+ function chooseStop(seq,scroll=true){const s=stopRows.find(x=>x.seq===seq);if(!s)return;selectedStop=s;stopETA();const mapOK=s.lat>=22&&s.lat<=23&&s.lng>=113&&s.lng<=115;$('busSelectedStop').innerHTML=`<small>上車地點 · 第 ${s.seq} 站</small><strong>${e(s.name)}</strong><div class="bus-stop-actions"><button id="busChangeStop">${icon('search')}<span>更改車站</span></button>${mapOK?`<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.lat+','+s.lng)}" target="_blank" rel="noopener noreferrer">${icon('pin')}<span>查看地點</span></a>`:''}</div>`;$('busChangeStop').onclick=focusStops;renderStops();renderFavoriteButton();$('busRefreshButton').disabled=false;storage.set('last',{key:variant.key,stopId:s.id,seq:s.seq});loadETA(true);announce('已選擇'+s.name+'，正在查詢'+variant.route+'的到站時間。');if(scroll)scrollBoard(true);}
  function keyFor(v,s){return v.key+'|'+s.id+'|'+s.seq;}
  function renderFavoriteButton(){if(!$('busFavoriteButton'))return;const b=$('busFavoriteButton');b.hidden=!selectedStop;if(!selectedStop)return;const active=favorites.some(f=>f.id===keyFor(variant,selectedStop));b.innerHTML=icon('star',active);b.classList.toggle('bus-fav-active',active);b.setAttribute('aria-label',active?'取消收藏這個上車站':'收藏這個上車站');b.setAttribute('aria-pressed',String(active));}
  function toggleFavorite(){if(!selectedStop)return;const id=keyFor(variant,selectedStop),i=favorites.findIndex(f=>f.id===id);if(i>=0){favorites.splice(i,1);announce('已取消收藏。');}else{favorites.unshift({id,key:variant.key,route:variant.route,co:variant.co,dest:variant.dest,stopId:selectedStop.id,seq:selectedStop.seq,name:selectedStop.name});favorites=favorites.slice(0,12);announce('已收藏這個上車站。');}storage.set('favorites',favorites);renderFavoriteButton();renderFavorites();}
@@ -545,6 +558,25 @@ const BusService=(()=>{
  renderFilters();regroup();renderFavorites();placeholder();
 })();
 
+</script>
+<dialog id="installDialog" class="install-dialog" aria-labelledby="installTitle"><h2 id="installTitle">把軌跡放到主畫面</h2><p>Android：用 Chrome 開啟正式網站，點右上角 ⋮ →「新增至主畫面」→「安裝」。如顯示「安裝應用程式」，直接選取即可。</p><p>iPhone／iPad：用 Safari 開啟網站，點「分享」→「加入主畫面」。</p><p>請使用 HTTPS 網址及一般瀏覽模式。離線時可開啟介面；路線查詢及到站預報仍需連線。</p><button id="closeInstallDialog" type="button">知道了</button></dialog>
+<script>'use strict';
+(()=>{
+ const button=document.getElementById('installAppButton'),dialog=document.getElementById('installDialog'),update=document.getElementById('updateAppButton');
+ let installPrompt=null,registration=null,reloadRequested=false;
+ const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+ const sync=()=>{button.hidden=standalone();};sync();
+ window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();installPrompt=event;button.textContent='安裝軌跡 App';sync();});
+ window.addEventListener('appinstalled',()=>{installPrompt=null;button.hidden=true;dialog.close();});
+ button.onclick=async()=>{if(installPrompt){const prompt=installPrompt;installPrompt=null;await prompt.prompt();await prompt.userChoice;sync();}else dialog.showModal();};
+ document.getElementById('closeInstallDialog').onclick=()=>dialog.close();
+ dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();}});
+ if(!('serviceWorker' in navigator)||!['https:','http:'].includes(location.protocol))return;
+ const showUpdate=()=>{if(registration?.waiting&&navigator.serviceWorker.controller)update.hidden=false;};
+ update.onclick=()=>{if(!registration?.waiting)return;reloadRequested=true;registration.waiting.postMessage({type:'SKIP_WAITING'});};
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{if(reloadRequested)location.reload();});
+ window.addEventListener('load',()=>{navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'}).then(reg=>{registration=reg;showUpdate();reg.addEventListener('updatefound',()=>{const worker=reg.installing;worker?.addEventListener('statechange',()=>{if(worker.state==='installed')showUpdate();});});}).catch(()=>{/* The website remains usable when installation/offline storage is unavailable. */});});
+})();
 </script>
 </body>
 </html>
