@@ -257,6 +257,19 @@ html.ambient-paused .edge-animated .energy-frame :is(.energy-orbit,.energy-halo,
 html[data-theme=dark] .brand-icon{--logo-accent:#efb786}
 .footer{flex-wrap:wrap}
 .footer-credit{flex-basis:100%;margin:0;font-family:var(--sans);font-size:14px;letter-spacing:.02em;line-height:1.7;color:var(--ink)}
+/* Keep the footer readable when install/update actions appear or disappear. */
+.footer{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px 32px;padding:26px 0 max(28px,env(safe-area-inset-bottom));align-items:start;font-size:13px}
+.footer>div:first-child{min-width:0;line-height:1.8}
+.footer-links{max-width:none;justify-content:flex-end;gap:8px 20px;max-width:460px}
+.footer-links>span{flex-basis:100%;text-align:right;line-height:1.8}
+.footer-links button,.footer-links a{font-size:13px;line-height:1.6;min-height:36px;display:inline-flex;align-items:center;padding:5px 0}
+.footer-credit{grid-column:1/-1;border-top:1px solid var(--line);padding-top:16px;font-size:14px;margin:0}
+@media(max-width:760px){
+ .footer{grid-template-columns:minmax(0,1fr);gap:16px;padding-top:22px}
+ .footer-links{width:100%;max-width:none;justify-content:flex-start;gap:4px 22px}
+ .footer-links>span{text-align:left;margin-bottom:4px;font-size:12px}
+ .footer-credit{padding-top:16px}
+}
 
 </style>
 </head>
