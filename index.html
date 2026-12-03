@@ -90,8 +90,8 @@ dialog.search-picker{position:fixed;inset:auto;margin:0;top:var(--picker-top,8px
 
 /* Clear faces, a shallow optical blur, and a raised reflective lip. Typography
    stays in the DOM at display density; nested controls do not add blur layers. */
-:root{--glass-fill:rgba(250,255,252,.408);--glass-shine:rgba(255,255,255,.40);--glass-edge:rgba(255,255,255,.75);--glass-shadow:0 16px 42px rgba(33,60,53,.07),0 2px 5px rgba(33,60,53,.035);--glass-inner:rgba(248,255,250,.392);--glass-line:rgba(53,87,70,.17);--glass-primary:rgba(130,172,150,.19);--glass-caption:#4b6559;--glass-badge:#35542c;--glass-blur:5px}
-html[data-theme=dark]{--glass-fill:rgba(23,44,35,.424);--glass-shine:rgba(194,231,205,.06);--glass-edge:rgba(211,239,218,.25);--glass-shadow:0 18px 44px rgba(0,10,6,.16),0 2px 6px rgba(0,8,4,.1);--glass-inner:rgba(156,202,169,.256);--glass-line:rgba(188,220,195,.19);--glass-primary:rgba(74,119,89,.16);--glass-caption:#bccfc0;--glass-badge:#d6ec8b}
+:root{--glass-fill:rgba(250,255,252,.4672);--glass-shine:rgba(255,255,255,.40);--glass-edge:rgba(255,255,255,.75);--glass-shadow:0 16px 42px rgba(33,60,53,.07),0 2px 5px rgba(33,60,53,.035);--glass-inner:rgba(248,255,250,.4528);--glass-line:rgba(53,87,70,.17);--glass-primary:rgba(130,172,150,.19);--glass-caption:#4b6559;--glass-badge:#35542c;--glass-blur:5px}
+html[data-theme=dark]{--glass-fill:rgba(23,44,35,.4816);--glass-shine:rgba(194,231,205,.06);--glass-edge:rgba(211,239,218,.25);--glass-shadow:0 18px 44px rgba(0,10,6,.16),0 2px 6px rgba(0,8,4,.1);--glass-inner:rgba(156,202,169,.3304);--glass-line:rgba(188,220,195,.19);--glass-primary:rgba(74,119,89,.16);--glass-caption:#bccfc0;--glass-badge:#d6ec8b}
 body>.wrap{position:relative;z-index:1}
 :is(.search-card,.journey-card,.eta-card,.details-card,.loading-card,.error-card,.bus-placeholder,.bus-service-card,.bus-arrivals-card,.bus-stops-card,dialog){background:linear-gradient(138deg,var(--glass-shine),transparent 38%,transparent 74%,var(--glass-inner)),var(--glass-fill);border-color:var(--glass-edge);box-shadow:var(--glass-shadow),inset 0 1px 0 var(--glass-edge),inset 0 -1px 0 var(--glass-line);-webkit-backdrop-filter:blur(var(--glass-blur)) saturate(1.22);backdrop-filter:blur(var(--glass-blur)) saturate(1.22)}
 :is(.search-card,.eta-card,.details-card,.loading-card,.error-card,.bus-placeholder,.bus-arrivals-card,.bus-stops-card){position:relative}
@@ -109,8 +109,8 @@ body>.wrap{position:relative;z-index:1}
 :is(.icon-btn,.swap,.route-tab:not([aria-pressed=true]),.mode-button:not([aria-pressed=true])){background:var(--glass-fill);border-color:var(--glass-line);box-shadow:inset 0 1px 0 var(--glass-edge)}
 :is(.eta-following span,.leg-platform,.bus-eta-type span){background:var(--glass-inner);box-shadow:inset 0 0 0 1px var(--glass-line)}
 .station-option:hover,.station-option[aria-current=true],.bus-route-choice:hover,.bus-route-choice[aria-pressed=true],.bus-stop:hover,.bus-stop[aria-pressed=true]{background:var(--glass-inner);box-shadow:inset 0 0 0 1px var(--glass-line)}
-dialog,dialog.search-picker,.install-dialog{background:linear-gradient(138deg,var(--glass-shine),transparent 55%),rgba(235,245,238,.872);border-color:var(--glass-edge);--glass-blur:12px}
-html[data-theme=dark] dialog{background:linear-gradient(138deg,var(--glass-shine),transparent 55%),rgba(17,37,28,.888)}
+dialog,dialog.search-picker,.install-dialog{background:linear-gradient(138deg,var(--glass-shine),transparent 55%),rgba(235,245,238,.8848);border-color:var(--glass-edge);--glass-blur:12px}
+html[data-theme=dark] dialog{background:linear-gradient(138deg,var(--glass-shine),transparent 55%),rgba(17,37,28,.8992)}
 dialog::backdrop,.install-dialog::backdrop{background:rgba(14,31,23,.32);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
 /* A single, fixed city network: only the tiny light capsules move. */
 .ambient-network{position:fixed;inset:0 0 auto;height:100vh;height:100lvh;z-index:0;overflow:hidden;pointer-events:none;contain:strict;background:radial-gradient(ellipse at 4% 44%,rgba(150,188,163,.29),transparent 57%),radial-gradient(ellipse at 94% 75%,rgba(214,165,118,.18),transparent 49%),radial-gradient(ellipse at 61% 8%,rgba(207,222,168,.25),transparent 52%)}
@@ -132,15 +132,15 @@ html[data-theme=dark] .ambient-traveler{opacity:.7}
 @media print{.ambient-network{display:none}body>.wrap{z-index:auto}:is(.search-card,.journey-card,.eta-card,.details-card,.loading-card,.error-card,.bus-placeholder,.bus-service-card,.bus-arrivals-card,.bus-stops-card){background:#fff;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;color:#111}:is(.journey-card,.bus-service-card)::before{display:none}}
 
 /* Bus mode owns a separate apricot palette; rail keeps its existing greens. */
-html[data-mode=bus]{--bg:#f5ebe2;--paper:#fff9f3;--ink:#65402c;--muted:#805d48;--line:#ddc6b5;--soft:#efdbcb;--accent:#efb786;--dark:#825031;--white:#fff6ed;--warning:#8d4c23;--warnbg:#fff1df;--glass-fill:rgba(255,246,236,.408);--glass-shine:rgba(255,252,246,.40);--glass-edge:rgba(255,251,241,.83);--glass-shadow:0 16px 42px rgba(106,65,35,.075),0 2px 5px rgba(106,65,35,.035);--glass-inner:rgba(255,241,225,.392);--glass-line:rgba(129,81,49,.19);--glass-primary:rgba(225,154,98,.23);--glass-caption:#80583e;--glass-badge:#8b522a;--bus-body:#d99969;--bus-window:#f5e4d3;--bus-wheel:#8c6348;--bus-roof:#eebc93;--bus-outline:#ad7853}
-html[data-mode=bus][data-theme=dark]{--bg:#251d18;--paper:#362820;--ink:#f6e7d8;--muted:#cbb6a1;--line:#604a3b;--soft:#4a3628;--accent:#f1bb85;--dark:#5b3925;--warning:#f4c299;--warnbg:#443024;--glass-fill:rgba(53,36,25,.424);--glass-shine:rgba(255,221,183,.07);--glass-edge:rgba(255,218,179,.28);--glass-shadow:0 18px 44px rgba(20,10,2,.19),0 2px 6px rgba(18,8,1,.12);--glass-inner:rgba(202,150,104,.256);--glass-line:rgba(220,178,139,.21);--glass-primary:rgba(169,103,56,.19);--glass-caption:#dbc1a5;--glass-badge:#f1bb85;--bus-body:#b68058;--bus-window:#453326;--bus-wheel:#d2ac87;--bus-roof:#d7a173;--bus-outline:#d1a071}
+html[data-mode=bus]{--bg:#f5ebe2;--paper:#fff9f3;--ink:#65402c;--muted:#805d48;--line:#ddc6b5;--soft:#efdbcb;--accent:#efb786;--dark:#825031;--white:#fff6ed;--warning:#8d4c23;--warnbg:#fff1df;--glass-fill:rgba(255,246,236,.4672);--glass-shine:rgba(255,252,246,.40);--glass-edge:rgba(255,251,241,.83);--glass-shadow:0 16px 42px rgba(106,65,35,.075),0 2px 5px rgba(106,65,35,.035);--glass-inner:rgba(255,241,225,.4528);--glass-line:rgba(129,81,49,.19);--glass-primary:rgba(225,154,98,.23);--glass-caption:#80583e;--glass-badge:#8b522a;--bus-body:#d99969;--bus-window:#f5e4d3;--bus-wheel:#8c6348;--bus-roof:#eebc93;--bus-outline:#ad7853}
+html[data-mode=bus][data-theme=dark]{--bg:#251d18;--paper:#362820;--ink:#f6e7d8;--muted:#cbb6a1;--line:#604a3b;--soft:#4a3628;--accent:#f1bb85;--dark:#5b3925;--warning:#f4c299;--warnbg:#443024;--glass-fill:rgba(53,36,25,.4816);--glass-shine:rgba(255,221,183,.07);--glass-edge:rgba(255,218,179,.28);--glass-shadow:0 18px 44px rgba(20,10,2,.19),0 2px 6px rgba(18,8,1,.12);--glass-inner:rgba(202,150,104,.3304);--glass-line:rgba(220,178,139,.21);--glass-primary:rgba(169,103,56,.19);--glass-caption:#dbc1a5;--glass-badge:#f1bb85;--bus-body:#b68058;--bus-window:#453326;--bus-wheel:#d2ac87;--bus-roof:#d7a173;--bus-outline:#d1a071}
 html[data-mode=bus] :is(button,a,summary):focus-visible{outline-color:#c27b40}
 html[data-mode=bus] .hero h1 em::after{background:#efc59d}
 html[data-mode=bus][data-theme=dark] .hero h1 em::after{background:#895b35}
 html[data-mode=bus] .bus-fav-active{color:#a36a31}
 html[data-mode=bus][data-theme=dark] .bus-fav-active{color:#efbe81}
-html[data-mode=bus] :is(dialog,dialog.search-picker,.install-dialog){background:linear-gradient(138deg,var(--glass-shine),transparent 55%),rgba(251,237,222,.872)}
-html[data-mode=bus][data-theme=dark] dialog{background:linear-gradient(138deg,var(--glass-shine),transparent 55%),rgba(43,29,20,.888)}
+html[data-mode=bus] :is(dialog,dialog.search-picker,.install-dialog){background:linear-gradient(138deg,var(--glass-shine),transparent 55%),rgba(251,237,222,.8848)}
+html[data-mode=bus][data-theme=dark] dialog{background:linear-gradient(138deg,var(--glass-shine),transparent 55%),rgba(43,29,20,.8992)}
 html[data-mode=bus] :is(dialog,.install-dialog)::backdrop{background:rgba(54,33,20,.32)}
 .bus-hero-art{display:none}
 html[data-mode=bus] .rail-hero-art{display:none}
@@ -302,7 +302,7 @@ html.ambient-paused .edge-animated .energy-frame :is(.energy-orbit,.energy-halo,
  <div class="top-actions"><div class="clock"><span>HONG KONG</span><time id="hkClock">--:--</time></div><button class="mode-button" id="busModeButton" aria-label="開啟巴士到站" aria-pressed="false" aria-controls="busWorkspace"></button><button class="icon-btn" id="themeButton" aria-label="切換深色主題" title="切換明暗主題"></button><button class="icon-btn" id="aboutButton" aria-label="資料來源與使用說明" title="資料來源與使用說明"></button></div>
 </header>
 <section class="hero" aria-labelledby="heroTitle">
- <div><div class="eyebrow" id="heroEyebrow">HONG KONG · A JOURNEY IN LINES</div><h1 id="heroTitle">城市之間，<br>剛好的<em>下一班。</em></h1><p id="heroSubtitle">找一條順路的軌跡，把時間留給生活。</p></div>
+ <div><div class="eyebrow" id="heroEyebrow">HONG KONG · A JOURNEY IN LINES</div><h1 id="heroTitle">Bye Bye,<br><em>MTR Mobile.</em></h1><p id="heroSubtitle">找一條順路的軌跡，把時間留給生活。</p></div>
  <svg class="art rail-hero-art" viewBox="0 0 600 280" aria-hidden="true">
   <defs><pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".8" fill="var(--line)"/></pattern></defs>
   <rect x="20" width="560" height="280" fill="url(#grid)"/>
@@ -807,7 +807,7 @@ const BusService=(()=>{
  function errorText(err){if(!navigator.onLine)return '目前沒有網絡，恢復連線後請重試。';return err.name==='AbortError'?'連線逾時，請稍後重試。':err instanceof TypeError?'暫時未能連接官方資料，請檢查網絡後重試。':err.message;}
  function stopETA(){clearTimeout(etaTimer);etaCtl?.abort();etaToken++;etaBusy=false;feed=null;}
  function scrollBoard(force=false){if(force||innerWidth<=760)$('busBoard').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});}
- function setMode(bus){enabled=bus;$('railWorkspace').hidden=bus;$('busWorkspace').hidden=!bus;document.documentElement.dataset.mode=bus?'bus':'rail';document.querySelector('meta[name=theme-color]').content=getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();$('busModeButton').innerHTML=icon(bus?'train':'bus')+`<span>${bus?'鐵路路線':'巴士到站'}</span>`;$('busModeButton').setAttribute('aria-pressed',String(bus));$('busModeButton').setAttribute('aria-label',bus?'返回鐵路路線':'開啟巴士到站');$('heroTitle').innerHTML=bus?'街角之間，<br>等一班<em>剛好的車。</em>':'城市之間，<br>剛好的<em>下一班。</em>';$('heroEyebrow').textContent=bus?'HONG KONG · THE NEXT BUS':'HONG KONG · A JOURNEY IN LINES';$('heroSubtitle').textContent=bus?'輸入路線，選好車站，讓下一程從容一點。':'找一條順路的軌跡，把時間留給生活。';document.dispatchEvent(new CustomEvent('atelier:mode',{detail:{mode:bus?'bus':'rail'}}));
+ function setMode(bus){enabled=bus;$('railWorkspace').hidden=bus;$('busWorkspace').hidden=!bus;document.documentElement.dataset.mode=bus?'bus':'rail';document.querySelector('meta[name=theme-color]').content=getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();$('busModeButton').innerHTML=icon(bus?'train':'bus')+`<span>${bus?'鐵路路線':'巴士到站'}</span>`;$('busModeButton').setAttribute('aria-pressed',String(bus));$('busModeButton').setAttribute('aria-label',bus?'返回鐵路路線':'開啟巴士到站');$('heroTitle').innerHTML=bus?'APP1933，<br>落雨<em>記得收衫。</em>':'Bye Bye,<br><em>MTR Mobile.</em>';$('heroEyebrow').textContent=bus?'HONG KONG · THE NEXT BUS':'HONG KONG · A JOURNEY IN LINES';$('heroSubtitle').textContent=bus?'輸入路線，選好車站，讓下一程從容一點。':'找一條順路的軌跡，把時間留給生活。';document.dispatchEvent(new CustomEvent('atelier:mode',{detail:{mode:bus?'bus':'rail'}}));
   if(bus){if(!started){started=true;loadCatalog();}else if(selectedStop)loadETA(true);}else{stopETA();}
  }
  let modeIntent=false;
