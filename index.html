@@ -345,9 +345,9 @@ html[data-theme=dark] .brand-icon{--logo-accent:#efb786}
 }
 
 :root{--top-button-size:46px;--top-button-right:max(18px,env(safe-area-inset-right,0px))}
-.back-to-top{position:fixed;right:var(--top-button-right);bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:20;width:var(--top-button-size);height:var(--top-button-size);display:grid;place-items:center;border:1px solid var(--glass-edge);border-radius:16px;background:var(--paper);color:var(--ink);box-shadow:0 6px 24px #0002,inset 0 1px 0 var(--glass-edge);opacity:0;visibility:hidden;pointer-events:none;transform:translateY(12px) scale(.92);transition:opacity .26s ease,transform .32s cubic-bezier(.22,1,.36,1),visibility .26s}
+.back-to-top{position:fixed;right:var(--top-button-right);bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:20;width:var(--top-button-size);height:var(--top-button-size);box-sizing:border-box;padding:0;line-height:0;border:1px solid var(--glass-edge);border-radius:16px;background:var(--paper);color:var(--ink);box-shadow:0 6px 24px #0002,inset 0 1px 0 var(--glass-edge);opacity:0;visibility:hidden;pointer-events:none;transform:translateY(12px) scale(.92);transition:opacity .26s ease,transform .32s cubic-bezier(.22,1,.36,1),visibility .26s}
 .back-to-top.is-visible{opacity:1;visibility:visible;pointer-events:auto;transform:translateY(0) scale(1)}
-.back-to-top svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.back-to-top svg{position:absolute;inset:0;margin:auto;display:block;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .back-to-top:active{transform:scale(.93)}
 .footer-credit{padding-inline-end:calc(var(--top-button-size) + var(--top-button-right) + 4px)}
 @media(prefers-reduced-motion:reduce){.back-to-top{transition:none}}
@@ -1668,7 +1668,7 @@ const BusService=(()=>{
  const observer=new MutationObserver(sync);for(const root of roots)observer.observe(root,{childList:true,subtree:true});sync();
 })();
 </script>
-<button type="button" id="backToTop" class="back-to-top" aria-label="回到頂部" title="回到頂部" aria-hidden="true" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h10M12 19V9m-5 5 5-5 5 5"/></svg></button>
+<button type="button" id="backToTop" class="back-to-top" aria-label="回到頂部" title="回到頂部" aria-hidden="true" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h12 M12 20V10 M7 15l5-5 5 5"/></svg></button>
 <script>'use strict';
 (()=>{
  const button=document.getElementById('backToTop'),reduced=matchMedia('(prefers-reduced-motion: reduce)');
