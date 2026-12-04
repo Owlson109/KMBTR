@@ -353,6 +353,122 @@ html[data-theme=dark] .brand-icon{--logo-accent:#efb786}
 @media(prefers-reduced-motion:reduce){.back-to-top{transition:none}}
 @media print{.back-to-top{display:none}}
 
+.lrt-entry {
+  grid-column: 1 / -1;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 18px 22px;
+  text-align: left;
+  color: var(--ink);
+}
+.lrt-entry-mark, .lrt-entry-arrow {
+  flex: none;
+  display: grid;
+  place-items: center;
+}
+.lrt-entry-mark {
+  width: 56px;
+  height: 56px;
+  border: 1px solid var(--glass-line);
+  border-radius: 16px;
+  background: linear-gradient(135deg,rgba(218,185,88,.24),var(--glass-inner));
+}
+.lrt-entry-mark svg { width: 43px; height: 43px; }
+.lrt-wire { stroke: #98722b; }
+html[data-theme=dark] .lrt-wire { stroke: #e6c471; }
+.lrt-entry-copy { min-width: 0; }
+.lrt-entry-copy strong { display: block; font: 600 21px/1.45 var(--serif); }
+.lrt-entry-copy small { display: block; margin-top: 4px; color: var(--glass-caption); font-size: 13px; line-height: 1.5; }
+.lrt-entry-arrow {
+  margin-inline-start: auto;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--glass-line);
+  border-radius: 50%;
+  background: var(--glass-inner);
+}
+.lrt-entry-arrow svg { width: 18px; }
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  .lrt-entry-arrow { transition: transform .2s ease; }
+  .lrt-entry:hover .lrt-entry-arrow { transform: translateX(3px); }
+}
+.lrt-pane { display: flex; flex: 1; flex-direction: column; min-height: 0; }
+.lrt-browse-head, .lrt-board-tools, .lrt-selected {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0 18px;
+}
+.lrt-browse-head { margin-bottom: 6px; }
+.lrt-filter-modes { display: flex; gap: 10px; }
+.lrt-filter-modes button {
+  min-height: 36px;
+  padding: 2px 2px 4px;
+  border-bottom: 2px solid transparent;
+  color: var(--muted);
+  font-size: 13px;
+}
+.lrt-filter-modes button[aria-pressed=true] { color: var(--ink); border-color: currentColor; font-weight: 600; }
+#lrtCount, #lrtUpdated { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+#lrtFilters .filter { flex: none; min-height: 34px; }
+#lrtStops { grid-template-columns: repeat(2,minmax(0,1fr)); }
+.lrt-stop-code { flex: none; color: var(--muted); font: 500 12px var(--sans); font-variant-numeric: tabular-nums; }
+.lrt-selected { padding-bottom: 13px; border-bottom: 1px solid var(--line); }
+.lrt-selected h3 { margin: 0; font: 600 clamp(24px,5vw,32px)/1.35 var(--serif); overflow-wrap: anywhere; }
+.lrt-selected p { margin: 4px 0 0; font-size: 13px; line-height: 1.5; color: var(--muted); }
+.lrt-change { flex: none; border: 1px solid var(--glass-line); background: var(--glass-inner); border-radius: 999px; padding: 8px 12px; min-height: 40px; font-size: 13px; }
+.lrt-board-tools { min-height: 44px; }
+.lrt-refresh { display: inline-flex; align-items: center; gap: 5px; min-height: 40px; padding: 0 3px; font-size: 13px; }
+.lrt-refresh svg { width: 15px; height: 15px; }
+.lrt-refresh:disabled { opacity: .55; }
+.lrt-platforms {
+  flex: 1;
+  min-height: 0;
+  padding: 0 18px max(16px,env(safe-area-inset-bottom));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+}
+.lrt-platform { margin: 0 0 12px; border: 1px solid var(--glass-line); border-radius: 15px; background: var(--glass-fill); overflow: hidden; }
+.lrt-platform h4 { display: flex; align-items: center; gap: 8px; margin: 0; padding: 10px 13px; border-bottom: 1px solid var(--glass-line); font-size: 14px; }
+.lrt-platform h4::before { content: ''; width: 10px; height: 10px; border: 2px solid currentColor; border-radius: 50%; box-sizing: border-box; }
+.lrt-platform ul { list-style: none; padding: 0 12px; margin: 0; }
+.lrt-train {
+  display: grid;
+  grid-template-columns: minmax(3.3em,auto) minmax(0,1fr) auto;
+  gap: 3px 10px;
+  align-items: center;
+  padding: 11px 0;
+}
+.lrt-train + .lrt-train { border-top: 1px solid var(--glass-line); }
+.lrt-route { justify-self: start; border-radius: 7px; padding: 3px 6px; font: 700 14px/1.45 var(--sans); color: var(--ink); background: var(--glass-inner); border: 1px solid var(--glass-line); }
+.lrt-destination, .lrt-estimate { font-size: 15px; font-weight: 600; line-height: 1.4; overflow-wrap: anywhere; }
+.lrt-estimate { color: var(--ink); text-align: right; font-variant-numeric: tabular-nums; }
+.lrt-train small { display: block; color: var(--muted); font-size: 11px; font-weight: 400; margin-top: 2px; }
+.lrt-estimate small { white-space: normal; }
+.lrt-remark { grid-column: 1 / -1; margin: 3px 0 0; font-size: 12px; line-height: 1.5; color: var(--muted); }
+.lrt-notice { margin: 0; padding: 20px 12px; color: var(--muted); font-size: 14px; line-height: 1.65; text-align: center; }
+.lrt-unavailable { margin: 0; font-size: 12px; line-height: 1.6; color: var(--muted); }
+#lightRailDialog.picker-compact .lrt-browse-head { margin-bottom: 2px; }
+#lightRailDialog.picker-compact .lrt-filter-modes button, #lightRailDialog.picker-compact .filter { min-height: 29px; }
+@media (max-width:760px) {
+  .lrt-entry { margin-top: 16px; padding: 16px; gap: 12px; }
+  .lrt-entry-copy strong { font-size: 19px; }
+  .lrt-entry-copy small { font-size: 12px; }
+  .lrt-entry-mark { width: 46px; height: 46px; border-radius: 13px; }
+  .lrt-entry-mark svg { width: 37px; height: 37px; }
+  .lrt-entry-arrow { width: 30px; height: 30px; }
+}
+@media (max-width:460px) {
+  #lrtStops { grid-template-columns: 1fr; }
+  .lrt-train { column-gap: 7px; }
+}
+@media print { .lrt-entry { display: none !important; } }
+
 </style>
 </head>
 <body>
@@ -454,6 +570,17 @@ html[data-theme=dark] .brand-icon{--logo-accent:#efb786}
   <div class="aside-note"><span id="asideIcon"></span><span>路線時間取自港鐵建議；下一班列車使用官方實時到站資料。</span></div>
  </aside>
  <section class="results" id="results" aria-label="路線搜尋結果" aria-busy="true"><div class="loading-card"><div class="loading-mark"></div><h3>連接城市的軌跡</h3><p>正在向港鐵查詢路線，請稍候。</p></div></section>
+ <button type="button" class="search-card lrt-entry" id="openLightRail" aria-haspopup="dialog" aria-controls="lightRailDialog">
+ <span class="lrt-entry-mark" aria-hidden="true">
+  <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+   <path class="lrt-wire" d="M5 8h38M20 14l6-5h6l-6 5"/>
+   <path d="M12 20q0-5 5-5h14q5 0 5 5v10q0 4-4 4H16q-4 0-4-4zM12 25h24M24 16v9M17 30h2m10 0h2M17 34l-5 7m19-7 5 7m-21-3h18"/>
+  </svg>
+ </span>
+ <span class="lrt-entry-copy"><strong>輕鐵候車時間</strong><small>搜尋站名或按分區選站，查看各月台班次</small></span>
+ <span class="lrt-entry-arrow" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M5 12h13m-5-5 5 5-5 5"/></svg></span>
+</button>
+
 </main>
 <main class="workspace bus-workspace" id="busWorkspace" hidden>
  <aside class="sidebar">
@@ -487,13 +614,47 @@ html[data-theme=dark] .brand-icon{--logo-accent:#efb786}
 <footer class="footer"><div><span class="footer-brand">軌跡</span><br>Every journey has a rhythm.</div><div class="footer-links"><span>香港鐵路與巴士 · 非官方個人工具</span><button id="installAppButton" type="button">安裝 App</button><button id="updateAppButton" type="button" hidden>更新至新版</button><button id="sourceButton">資料與說明</button><a href="https://www.mtr.com.hk/ch/customer/jp/index.php" target="_blank" rel="noopener noreferrer">港鐵官網</a></div><p class="footer-credit">網頁由 低調小子設計</p></footer>
 </div>
 <dialog id="stationDialog" class="search-picker" aria-labelledby="stationDialogTitle"><div class="dialog-shell"><div class="dialog-head"><h2 id="stationDialogTitle">選擇出發車站</h2><button class="icon-btn close-dialog" aria-label="關閉車站選單"></button></div><div class="search-wrap"><span id="dialogSearchIcon"></span><input id="stationSearch" type="search" enterkeyhint="search" placeholder="搜尋車站、中英文或代碼" autocomplete="off" aria-label="搜尋車站"></div><div class="line-filter" id="lineFilters" aria-label="按路線篩選"></div><div class="station-list" id="stationList"></div></div></dialog>
+<dialog id="lightRailDialog" class="search-picker" aria-labelledby="lrtTitle">
+ <div class="dialog-shell">
+  <div class="dialog-head"><h2 id="lrtTitle" tabindex="-1" autofocus>輕鐵候車時間</h2><button type="button" class="icon-btn close-dialog" aria-label="關閉輕鐵候車時間"></button></div>
+  <div id="lrtPicker" class="lrt-pane">
+   <div class="search-wrap">
+    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+    <input id="lrtSearch" type="search" placeholder="搜尋中英文站名或車站編號" aria-label="搜尋輕鐵站" autocomplete="off" enterkeyhint="search" spellcheck="false" maxlength="80">
+   </div>
+   <div class="lrt-browse-head">
+    <div class="lrt-filter-modes" role="group" aria-label="分區方式">
+     <button type="button" data-lrt-mode="area" aria-pressed="true">按地區</button>
+     <button type="button" data-lrt-mode="zone" aria-pressed="false">按收費區</button>
+    </div>
+    <span id="lrtCount" role="status"></span>
+   </div>
+   <div class="line-filter" id="lrtFilters" role="group" aria-label="選擇地區"></div>
+   <div class="station-list" id="lrtStops" role="group" aria-label="符合條件的輕鐵站"></div>
+  </div>
+  <div id="lrtBoard" class="lrt-pane" hidden>
+   <div class="lrt-selected">
+    <div><h3 id="lrtStationName" tabindex="-1"></h3><p id="lrtStationMeta"></p></div>
+    <button type="button" class="lrt-change" id="lrtChange">更改車站</button>
+   </div>
+   <div class="lrt-board-tools">
+    <span id="lrtUpdated"></span>
+    <button type="button" id="lrtRefresh" class="lrt-refresh" aria-label="重新整理輕鐵班次"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6v5h-5M4 18v-5h5M5 8a8 8 0 0 1 13-3l2 6M4 13l2 6a8 8 0 0 0 13-3"/></svg>更新</button>
+   </div>
+   <div class="lrt-platforms" id="lrtPlatforms" role="region" tabindex="0" aria-label="各月台班次"></div>
+   <div class="sr-only" id="lrtBoardStatus" role="status"></div>
+  </div>
+ </div>
+</dialog>
+
 <dialog id="aboutDialog" aria-labelledby="aboutTitle"><div class="dialog-shell"><div class="dialog-head"><h2 id="aboutTitle">每段旅程，都有依據。</h2><button class="icon-btn close-dialog" aria-label="關閉使用說明"></button></div><div class="info-body">
  <p class="info-accent">軌跡把鐵路路線與巴士到站放在一起，讓每一程更從容。</p>
  <h3>預計最快，怎樣比較？</h3><p>讀取港鐵網頁提供的路線方案，按其預計總時間排序；有服務影響的方案會放後並標示。時間以一般服務情況估算，可能已包含候車及轉乘，所以不會再把實時候車時間加進總時間。這不是根據整段旅程實時班次計算的最快路線，也不保證趕及尾班車。</p>
  <h3>下一班車，怎樣顯示？</h3><p>使用港鐵 Next Train API，篩選能到達這段下車站的正確方向列車。頁面開啟時約每 15 秒更新；離開頁面會暫停。只有剛取得而且仍有效的資料才顯示倒數；資料過期、服務異常或網絡失敗會明確提示，不會以模擬數字替代。</p>
  <p>點按「查看此站班次」可切換至轉車站；顯示的是該站現在的班次，不是你抵達時的班次。倒數按官方預計到站時間計算，並非列車精準位置。</p>
- <h3>資料來源與範圍</h3><p><a href="https://www.mtr.com.hk/ch/customer/jp/index.php" target="_blank" rel="noopener noreferrer">港鐵路線建議</a> · <a href="https://data.gov.hk/tc-data/dataset/mtr-data2-nexttrain-data" target="_blank" rel="noopener noreferrer">官方實時列車數據</a><br>車站名單核對日期：2026 年 12 月 3 日。涵蓋港鐵重鐵及機場快綫；不含輕鐵、高鐵及巴士。</p>
+ <h3>資料來源與範圍</h3><p><a href="https://www.mtr.com.hk/ch/customer/jp/index.php" target="_blank" rel="noopener noreferrer">港鐵路線建議</a> · <a href="https://data.gov.hk/tc-data/dataset/mtr-data2-nexttrain-data" target="_blank" rel="noopener noreferrer">官方實時列車數據</a><br>最快路線搜尋涵蓋港鐵重鐵及機場快綫。車站名單於 2026 年 12 月 3 日核對。</p>
  <p>路線查詢使用官網現有接口，並非已公開承諾穩定的開發者 API。若日後接口變更，可能需要更新此檔案；查詢失敗時可使用官網連結。所有行程以車站廣播及現場資訊為準。</p>
+ <h3>輕鐵候車時間</h3><p>在鐵路頁底選擇輕鐵站，可查看各月台的路線、目的地及候車時間。預報視窗開啟時約每 10 秒更新。到站或開出時間以港鐵標示為準，特別班次亦會列出。<br><a href="https://data.gov.hk/tc-data/dataset/mtr-lrnt_data-light-rail-nexttrain-data" target="_blank" rel="noopener noreferrer">港鐵輕鐵實時列車服務資訊</a> · <a href="https://opendata.mtr.com.hk/data/light_rail_routes_and_stops.csv" target="_blank" rel="noopener noreferrer">輕鐵站名單</a> · <a href="https://www.mtr.com.hk/archive/ch/services/LR_routemap.pdf" target="_blank" rel="noopener noreferrer">收費區路線圖</a></p>
  <h3>巴士到站與覆蓋範圍</h3><p>涵蓋九巴及龍運、城巴（包括原新巴路線）、新大嶼山巴士，以及港鐵巴士／接駁巴士。可搜尋路線編號、選擇方向或特別班次，再按站名或地點選擇上車站。相同號碼、不同營辦商會分開顯示；聯營路線需分別查看各營辦商。循環線同一地點可能出現多次，請留意站序。</p>
  <p>這是「即將到站預報」，並非全日固定開車時間表。官方只提供部分即將到站班次；沒有預報不代表該路線停駛。「預定班次」按營辦商時間表推算；「實時預報」使用營辦商當時提供的預測。總站若只提供開車資訊，會明確標示「預計開出」。港鐵的「即將到站／已離開」提示會保留原意。</p>
  <p>巴士頁約每 30 秒重新取得資料，港鐵巴士依官方建議間隔（通常 60 秒）；只在巴士頁可見時更新。過期資料會停止倒數。巴士路線與站表在裝置快取最多 24 小時；港鐵巴士的路線及站名來自 2026 年 12 月 3 日官方 CSV 快照，將來改站可能需要更新此檔案。頁面不包括專線小巴、紅色小巴、愉景灣或珀麗灣等其他非專營巴士。</p>
@@ -840,6 +1001,365 @@ const SearchPicker=(()=>{
  document.addEventListener('atelier:mode',ev=>{railActive=ev.detail.mode==='rail';if(!railActive)clearEta();});
  document.addEventListener('atelier:mode-settled',()=>{if(railActive&&rideLegs.length&&!routeBusy&&!etaBusy)loadEta(true);});
  updateFields();renderRecents();hkClock();search();
+})();
+
+</script>
+<script id="light-rail-core">
+'use strict';
+const LightRail = (() => {
+  // MTR Light Rail Routes & Stops, matched to the six zones on its route map.
+  const stops = [
+  {"id":1,"name":"屯門碼頭","en":"Tuen Mun Ferry Pier","code":"FEP","area":"屯門","zone":"1"},
+  {"id":10,"name":"美樂","en":"Melody Garden","code":"MEG","area":"屯門","zone":"1"},
+  {"id":15,"name":"蝴蝶","en":"Butterfly","code":"BUT","area":"屯門","zone":"1"},
+  {"id":20,"name":"輕鐵車廠","en":"Light Rail Depot","code":"LRD","area":"屯門","zone":"1"},
+  {"id":30,"name":"龍門","en":"Lung Mun","code":"LUM","area":"屯門","zone":"1"},
+  {"id":40,"name":"青山村","en":"Tsing Shan Tsuen","code":"TSS","area":"屯門","zone":"2"},
+  {"id":50,"name":"青雲","en":"Tsing Wun","code":"TWN","area":"屯門","zone":"2"},
+  {"id":60,"name":"建安","en":"Kin On","code":"KIO","area":"屯門","zone":"2"},
+  {"id":70,"name":"河田","en":"Ho Tin","code":"HOT","area":"屯門","zone":"2"},
+  {"id":75,"name":"蔡意橋","en":"Choy Yee Bridge","code":"CYB","area":"屯門","zone":"2"},
+  {"id":80,"name":"澤豐","en":"Affluence","code":"AFF","area":"屯門","zone":"2"},
+  {"id":90,"name":"屯門醫院","en":"Tuen Mun Hospital","code":"TMH","area":"屯門","zone":"3"},
+  {"id":100,"name":"兆康","en":"Siu Hong","code":"SHL","area":"屯門","zone":"3"},
+  {"id":110,"name":"麒麟","en":"Kei Lun","code":"KEL","area":"屯門","zone":"3"},
+  {"id":120,"name":"青松","en":"Ching Chung","code":"CHC","area":"屯門","zone":"3"},
+  {"id":130,"name":"建生","en":"Kin Sang","code":"KIS","area":"屯門","zone":"3"},
+  {"id":140,"name":"田景","en":"Tin King","code":"TNK","area":"屯門","zone":"3"},
+  {"id":150,"name":"良景","en":"Leung King","code":"LEK","area":"屯門","zone":"3"},
+  {"id":160,"name":"新圍","en":"San Wai","code":"SAW","area":"屯門","zone":"3"},
+  {"id":170,"name":"石排","en":"Shek Pai","code":"SHP","area":"屯門","zone":"2"},
+  {"id":180,"name":"山景(北)","en":"Shan King (North)","code":"SKN","area":"屯門","zone":"2"},
+  {"id":190,"name":"山景(南)","en":"Shan King (South)","code":"SKS","area":"屯門","zone":"2"},
+  {"id":200,"name":"鳴琴","en":"Ming Kum","code":"MIK","area":"屯門","zone":"2"},
+  {"id":212,"name":"大興(北)","en":"Tai Hing (North)","code":"THN","area":"屯門","zone":"2"},
+  {"id":220,"name":"大興(南)","en":"Tai Hing (South)","code":"THS","area":"屯門","zone":"2"},
+  {"id":230,"name":"銀圍","en":"Ngan Wai","code":"NGW","area":"屯門","zone":"2"},
+  {"id":240,"name":"兆禧","en":"Siu Hei","code":"SHE","area":"屯門","zone":"1"},
+  {"id":250,"name":"海皇路","en":"Hoi Wong Road","code":"TSP","area":"屯門","zone":"1"},
+  {"id":260,"name":"豐景園","en":"Goodview Garden","code":"GOG","area":"屯門","zone":"1"},
+  {"id":265,"name":"兆麟","en":"Siu Lun","code":"SIL","area":"屯門","zone":"1"},
+  {"id":270,"name":"安定","en":"On Ting","code":"ONT","area":"屯門","zone":"2"},
+  {"id":275,"name":"友愛","en":"Yau Oi","code":"YAO","area":"屯門","zone":"2"},
+  {"id":280,"name":"市中心","en":"Town Centre","code":"TOC","area":"屯門","zone":"2"},
+  {"id":295,"name":"屯門","en":"Tuen Mun","code":"TML","area":"屯門","zone":"2"},
+  {"id":300,"name":"杯渡","en":"Pui To","code":"PUT","area":"屯門","zone":"2"},
+  {"id":310,"name":"何福堂","en":"Hoh Fuk Tong","code":"HFT","area":"屯門","zone":"2"},
+  {"id":320,"name":"新墟","en":"San Hui","code":"SAH","area":"屯門","zone":"2"},
+  {"id":330,"name":"景峰","en":"Prime View","code":"PRV","area":"屯門","zone":"2"},
+  {"id":340,"name":"鳳地","en":"Fung Tei","code":"FUT","area":"屯門","zone":"3"},
+  {"id":350,"name":"藍地","en":"Lam Tei","code":"LTE","area":"屯門","zone":"3"},
+  {"id":360,"name":"泥圍","en":"Nai Wai","code":"NAW","area":"屯門","zone":"3"},
+  {"id":370,"name":"鍾屋村","en":"Chung Uk Tsuen","code":"CUT","area":"屯門","zone":"3"},
+  {"id":380,"name":"洪水橋","en":"Hung Shui Kiu","code":"HSK","area":"元朗","zone":"4"},
+  {"id":390,"name":"塘坊村","en":"Tong Fong Tsuen","code":"TOF","area":"元朗","zone":"4"},
+  {"id":400,"name":"屏山","en":"Ping Shan","code":"PIS","area":"元朗","zone":"4"},
+  {"id":425,"name":"坑尾村","en":"Hang Mei Tsuen","code":"HMT","area":"元朗","zone":"4"},
+  {"id":430,"name":"天水圍","en":"Tin Shui Wai","code":"TSL","area":"天水圍","zone":"4"},
+  {"id":435,"name":"天慈","en":"Tin Tsz","code":"TIT","area":"天水圍","zone":"4"},
+  {"id":445,"name":"天耀","en":"Tin Yiu","code":"TIY","area":"天水圍","zone":"4"},
+  {"id":448,"name":"樂湖","en":"Locwood","code":"LOC","area":"天水圍","zone":"4"},
+  {"id":450,"name":"天湖","en":"Tin Wu","code":"TWU","area":"天水圍","zone":"4"},
+  {"id":455,"name":"銀座","en":"Ginza","code":"GIN","area":"天水圍","zone":"4"},
+  {"id":460,"name":"天瑞","en":"Tin Shui","code":"TSU","area":"天水圍","zone":"4"},
+  {"id":468,"name":"頌富","en":"Chung Fu","code":"CHF","area":"天水圍","zone":"5A"},
+  {"id":480,"name":"天富","en":"Tin Fu","code":"TFU","area":"天水圍","zone":"5A"},
+  {"id":490,"name":"翠湖","en":"Chestwood","code":"CHE","area":"天水圍","zone":"4"},
+  {"id":500,"name":"天榮","en":"Tin Wing","code":"TWI","area":"天水圍","zone":"4"},
+  {"id":510,"name":"天悅","en":"Tin Yuet","code":"TYU","area":"天水圍","zone":"5A"},
+  {"id":520,"name":"天秀","en":"Tin Sau","code":"TSA","area":"天水圍","zone":"5A"},
+  {"id":530,"name":"濕地公園","en":"Wetland Park","code":"WEP","area":"天水圍","zone":"5A"},
+  {"id":540,"name":"天恒","en":"Tin Heng","code":"THE","area":"天水圍","zone":"5A"},
+  {"id":550,"name":"天逸","en":"Tin Yat","code":"TYA","area":"天水圍","zone":"5A"},
+  {"id":560,"name":"水邊圍","en":"Shui Pin Wai","code":"SPW","area":"元朗","zone":"5"},
+  {"id":570,"name":"豐年路","en":"Fung Nin Road","code":"FNR","area":"元朗","zone":"5"},
+  {"id":580,"name":"康樂路","en":"Hong Lok Road","code":"HLR","area":"元朗","zone":"5"},
+  {"id":590,"name":"大棠路","en":"Tai Tong Road","code":"TTR","area":"元朗","zone":"5"},
+  {"id":600,"name":"元朗","en":"Yuen Long","code":"YLL","area":"元朗","zone":"5"},
+  {"id":920,"name":"三聖","en":"Sam Shing","code":"SAS","area":"屯門","zone":"1"}
+];
+  const areas = ['屯門', '元朗', '天水圍'];
+  const zones = ['1', '2', '3', '4', '5', '5A'];
+  const clean = value => String(value ?? '').trim();
+
+  function searchKey(value) {
+    return clean(value).normalize('NFKC').toLowerCase()
+      .replace(/[\s()（）-]/g, '').replace(/恆/g, '恒').replace(/鐘/g, '鍾');
+  }
+  const keys = new Map(stops.map(s => {
+    const names = [s.name, s.en, s.code, s.id, String(s.id).padStart(3, '0')];
+    if (s.id === 250) names.push('屯門泳池', 'Tuen Mun Swimming Pool');
+    return [s.id, names.map(searchKey)];
+  }));
+
+  function findStops(text, dimension, value) {
+    const query = searchKey(text).replace(/(?:站|station|stop)$/, '');
+    const matches = stops.filter(s => (!value || s[dimension] === value) &&
+      keys.get(s.id).some(key => key.includes(query)));
+    if (!query) return matches;
+    function rank(s) {
+      const fields = keys.get(s.id);
+      if (fields.includes(query)) return 0;
+      return fields.some(key => key.startsWith(query)) ? 1 : 2;
+    }
+    return matches.sort((a, b) => rank(a) - rank(b) || a.id - b.id);
+  }
+
+  function trainInfo(row) {
+    const special = Number(row.special) === 1;
+    const route = special ? clean(row.additionalInfo1) : clean(row.route_no);
+    const destination = clean(row.dest_ch) || clean(row.dest_en);
+    const event = clean(row.arrival_departure);
+    const stopped = Number(row.stop) === 1;
+    const time = clean(row.time_ch) || clean(row.time_en);
+    let estimate = time || '暫無時間';
+    if (time === '-') {
+      estimate = event === 'A' ? '到站中' : event === 'D' ? '開出中' : '暫無時間';
+    }
+    return {
+      route: special && (!route || route === 'SPR') ? '特別車' : route || '—',
+      destination: destination ? '往 ' + destination : '目的地待定',
+      cars: ({1:'單卡車', 2:'雙卡車'})[Number(row.train_length)] || '',
+      estimate: stopped ? '暫停服務' : estimate,
+      eventLabel: stopped ? '' : ({A:'預計到站', D:'預計開出'})[event] || '',
+      special, remark: clean(row.routeRemarkChi2) || clean(row.routeRemarkEng2)
+    };
+  }
+
+  function timetable(payload, now = Date.now()) {
+    if (Number(payload?.status) !== 1) {
+      return {message:'港鐵暫未能提供本站預報，請稍後再試。'};
+    }
+    const updated = RailCore.hkTime(payload.system_time);
+    if (!Number.isFinite(updated) || now - updated > 90000 || updated - now > 60000) {
+      return {message:'資料時間未能確認或已過期，正在等候港鐵更新。'};
+    }
+    const platforms = (Array.isArray(payload.platform_list) ? payload.platform_list : [])
+      .filter(p => p && clean(p.platform_id))
+      .map(p => ({
+        id:clean(p.platform_id),
+        trains:(Array.isArray(p.route_list) ? p.route_list : [])
+          .filter(r => r && (clean(r.route_no) || Number(r.special) === 1 || clean(r.dest_ch) || clean(r.dest_en)))
+          .map(trainInfo)
+      }))
+      .sort((a, b) => a.id.localeCompare(b.id, 'en', {numeric:true}));
+    if (!platforms.some(p => p.trains.length)) {
+      return {updated, message:'本站暫時沒有班次預報。'};
+    }
+    return {updated, platforms};
+  }
+
+  return {stops, areas, zones, findStops, timetable};
+})();
+
+</script>
+<script id="light-rail-app">
+'use strict';
+(() => {
+  const $ = id => document.getElementById(id);
+  const escape = RailCore.esc;
+  const dialog = $('lightRailDialog'), search = $('lrtSearch'), list = $('lrtStops');
+  const platforms = $('lrtPlatforms'), refresh = $('lrtRefresh');
+  const timeFormat = new Intl.DateTimeFormat('en-GB', {
+    timeZone:'Asia/Hong_Kong', hour:'2-digit', minute:'2-digit', second:'2-digit', hourCycle:'h23'
+  });
+  let dimension = 'area', filter = '', matches = [];
+  let selected = null, request = null, poll = 0, lastMarkup = '';
+
+  function renderFilters() {
+    const isArea = dimension === 'area';
+    const filters = $('lrtFilters');
+    filters.setAttribute('aria-label', isArea ? '選擇地區' : '選擇收費區');
+    dialog.querySelectorAll('[data-lrt-mode]').forEach(button => {
+      button.setAttribute('aria-pressed', String(button.dataset.lrtMode === dimension));
+    });
+    const values = isArea ? LightRail.areas : LightRail.zones;
+    filters.innerHTML = ['', ...values].map(value => `
+      <button type="button" class="filter" data-lrt-filter="${value}" aria-pressed="${filter === value}">
+        ${value ? isArea ? value : value + ' 區' : '全部'}
+      </button>`).join('');
+    filters.scrollLeft = 0;
+  }
+
+  function renderStops() {
+    matches = LightRail.findStops(search.value, dimension, filter);
+    $('lrtCount').textContent = matches.length + ' 個站';
+    list.innerHTML = matches.length ? matches.map(s => `
+      <button class="station-option" type="button" data-lrt-stop="${s.id}">
+        <span><strong>${escape(s.name)}</strong><small>${escape(s.en)}</small></span>
+        <span class="lrt-stop-code">${String(s.id).padStart(3,'0')}</span>
+      </button>`).join('') :
+      '<div class="no-station">找不到符合條件的輕鐵站。試試其他站名，或選擇「全部」。</div>';
+    list.scrollTop = 0;
+  }
+
+  function stopUpdates() {
+    clearTimeout(poll);
+    const previous = request;
+    request = null;
+    previous?.abort();
+    refresh.disabled = false;
+    platforms.removeAttribute('aria-busy');
+  }
+
+  function showPicker(resetFilters) {
+    stopUpdates();
+    selected = null;
+    if (resetFilters) { dimension = 'area'; filter = ''; }
+    search.value = '';
+    $('lrtBoard').hidden = true;
+    $('lrtPicker').hidden = false;
+    renderFilters();
+    renderStops();
+  }
+
+  function searchFocus() {
+    // Touch users can browse the regions before calling up the keyboard.
+    return matchMedia('(pointer:coarse)').matches ? $('lrtTitle') : search;
+  }
+
+  function showBoard(data) {
+    let markup;
+    if (data.message) {
+      markup = `<p class="lrt-notice">${escape(data.message)}</p>`;
+    } else {
+      const active = data.platforms.filter(p => p.trains.length);
+      markup = active.map(p => `<section class="lrt-platform">
+        <h4>${escape(p.id)} 號月台</h4><ul>${p.trains.map(row => {
+          const details = [row.cars, row.special ? '特別班次' : ''].filter(Boolean).join(' · ');
+          return `<li class="lrt-train">
+            <span class="lrt-route">${escape(row.route)}</span>
+            <span class="lrt-destination">${escape(row.destination)}${details ? `<small>${details}</small>` : ''}</span>
+            <span class="lrt-estimate">${escape(row.estimate)}${row.eventLabel ? `<small>${row.eventLabel}</small>` : ''}</span>
+            ${row.remark ? `<p class="lrt-remark">${escape(row.remark)}</p>` : ''}
+          </li>`;
+        }).join('')}</ul></section>`).join('');
+      const empty = data.platforms.filter(p => !p.trains.length).map(p => escape(p.id));
+      if (empty.length) markup += `<p class="lrt-unavailable">${empty.join('、')} 號月台暫無班次預報。</p>`;
+    }
+    if (markup !== lastMarkup) {
+      platforms.innerHTML = markup;
+      lastMarkup = markup;
+    }
+    $('lrtUpdated').textContent = data.updated ? '港鐵更新 ' + timeFormat.format(data.updated) : '';
+    const status = data.message || selected.name + '各月台班次已載入。';
+    if ($('lrtBoardStatus').textContent !== status) $('lrtBoardStatus').textContent = status;
+  }
+
+  function isViewing() {
+    return selected && dialog.open && dialog.dataset.pickerMotion !== 'closing' &&
+      !document.hidden && document.documentElement.dataset.mode !== 'bus';
+  }
+
+  async function loadBoard() {
+    if (!isViewing() || request) return;
+    clearTimeout(poll);
+    if (!navigator.onLine) {
+      showBoard({message:'目前離線。回復網絡連線後會自動更新班次。'});
+      return;
+    }
+    const controller = new AbortController();
+    request = controller;
+    refresh.disabled = true;
+    platforms.setAttribute('aria-busy','true');
+    const deadline = setTimeout(() => controller.abort(), 10000);
+    let nextUpdate = 10000;
+    try {
+      const url = new URL('https://rt.data.gov.hk/v1/transport/mtr/lrt/getSchedule');
+      url.searchParams.set('station_id', selected.id);
+      url.searchParams.set('with_special', '1');
+      const response = await fetch(url, {signal:controller.signal, cache:'no-store'});
+      if (response.status === 429) {
+        const retrySeconds = Number(response.headers.get('Retry-After'));
+        nextUpdate = Math.max(30000, Number.isFinite(retrySeconds) ? retrySeconds * 1000 : 0);
+        throw new Error('查詢頻密，請稍候再更新。');
+      }
+      if (!response.ok) throw new Error();
+      const data = LightRail.timetable(await response.json());
+      if (request === controller && isViewing()) showBoard(data);
+    } catch (error) {
+      if (request === controller && isViewing()) {
+        const message = nextUpdate > 10000 ? error.message : '暫時連不到港鐵。請按「更新」重試。';
+        showBoard({message});
+      }
+    } finally {
+      clearTimeout(deadline);
+      if (request === controller) {
+        request = null;
+        refresh.disabled = false;
+        platforms.removeAttribute('aria-busy');
+        if (isViewing() && navigator.onLine) poll = setTimeout(loadBoard, nextUpdate);
+      }
+    }
+  }
+
+  function selectStop(s) {
+    stopUpdates();
+    selected = s;
+    $('lrtStationName').textContent = s.name;
+    $('lrtStationMeta').textContent = [s.en, s.area, '第 ' + s.zone + ' 收費區'].join(' · ');
+    $('lrtPicker').hidden = true;
+    $('lrtBoard').hidden = false;
+    $('lrtStationName').focus({preventScroll:true});
+    showBoard({message:'正在查詢各月台班次…'});
+    platforms.scrollTop = 0;
+    loadBoard();
+  }
+
+  $('openLightRail').addEventListener('click', () => {
+    showPicker(true);
+    SearchPicker.open(dialog, searchFocus());
+  });
+  $('lrtChange').addEventListener('click', () => {
+    showPicker(false);
+    searchFocus().focus({preventScroll:true});
+  });
+  refresh.addEventListener('click', loadBoard);
+  search.addEventListener('input', renderStops);
+  search.addEventListener('keydown', event => {
+    if (event.key !== 'Enter' || event.isComposing || event.keyCode === 229) return;
+    event.preventDefault();
+    if (matches.length === 1) selectStop(matches[0]);
+    else search.blur();
+  });
+  dialog.querySelector('.lrt-filter-modes').addEventListener('click', event => {
+    const button = event.target.closest('[data-lrt-mode]');
+    if (!button || button.dataset.lrtMode === dimension) return;
+    dimension = button.dataset.lrtMode;
+    filter = '';
+    renderFilters();
+    renderStops();
+  });
+  $('lrtFilters').addEventListener('click', event => {
+    const button = event.target.closest('[data-lrt-filter]');
+    if (!button) return;
+    filter = button.dataset.lrtFilter;
+    for (const item of button.parentElement.children) item.setAttribute('aria-pressed', String(item === button));
+    renderStops();
+  });
+  list.addEventListener('click', event => {
+    const button = event.target.closest('[data-lrt-stop]');
+    const s = button && matches.find(item => item.id === Number(button.dataset.lrtStop));
+    if (s) selectStop(s);
+  });
+  dialog.addEventListener('close', () => {
+    if (dialog.open) return;
+    selected = null;
+    stopUpdates();
+  });
+  function resume() {
+    if (!isViewing()) return;
+    showBoard({message:'正在查詢各月台班次…'});
+    loadBoard();
+  }
+  document.addEventListener('visibilitychange', () => document.hidden ? stopUpdates() : resume());
+  window.addEventListener('pagehide', stopUpdates);
+  window.addEventListener('pageshow', event => { if (event.persisted) resume(); });
+  window.addEventListener('offline', () => { stopUpdates(); if (isViewing()) loadBoard(); });
+  window.addEventListener('online', resume);
+  document.addEventListener('atelier:mode', event => {
+    if (event.detail.mode === 'bus' && dialog.open) { stopUpdates(); SearchPicker.close(dialog); }
+  });
 })();
 
 </script>
