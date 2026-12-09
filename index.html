@@ -204,6 +204,12 @@ html[data-theme=dark] .ambient-traveler{opacity:.7}
 @media(prefers-reduced-transparency:reduce){:is(.search-card,.journey-card,.eta-card,.details-card,.loading-card,.error-card,.bus-placeholder,.bus-service-card,.bus-arrivals-card,.bus-stops-card,dialog){background:var(--paper)!important;-webkit-backdrop-filter:none;backdrop-filter:none}}
 @media print{.ambient-network{display:none}body>.wrap{z-index:auto}:is(.search-card,.journey-card,.eta-card,.details-card,.loading-card,.error-card,.bus-placeholder,.bus-service-card,.bus-arrivals-card,.bus-stops-card){background:#fff;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;color:#111}:is(.journey-card,.bus-service-card)::before{display:none}}
 
+.ambient-tracks{position:absolute;left:0;top:0;width:1440px;height:1100px;transform-origin:0 0;pointer-events:none}
+.ambient-tracks .ambient-traveler{top:0;left:0;margin:0;opacity:.68;animation:ambient-travel linear infinite;animation-play-state:paused}
+html:not([data-mode=bus]):not(.ambient-paused) .ambient-tracks .ambient-traveler{animation-play-state:running}
+@keyframes ambient-travel{from{offset-distance:0%}to{offset-distance:100%}}
+@supports not (offset-path:path('M0 0H1')){.ambient-tracks{display:none}}
+
 /* Bus mode owns a separate apricot palette; rail keeps its existing greens. */
 html[data-mode=bus]{--bg:var(--canvas-bus-light);--paper:#fff9f3;--ink:#65402c;--muted:#805d48;--line:#ddc6b5;--soft:#efdbcb;--accent:#efb786;--dark:#825031;--white:#fff6ed;--warning:#8d4c23;--warnbg:#fff1df;--glass-fill:rgba(255,246,236,.4672);--glass-shine:rgba(255,252,246,.40);--glass-edge:rgba(255,251,241,.83);--glass-shadow:0 16px 42px rgba(106,65,35,.075),0 2px 5px rgba(106,65,35,.035);--glass-inner:rgba(255,241,225,.4528);--glass-line:rgba(129,81,49,.19);--glass-primary:rgba(225,154,98,.23);--glass-caption:#80583e;--glass-badge:#8b522a;--bus-body:#d99969;--bus-window:#f5e4d3;--bus-wheel:#8c6348;--bus-roof:#eebc93;--bus-outline:#ad7853}
 html[data-mode=bus][data-theme=dark]{--bg:var(--canvas-bus-dark);--paper:#362820;--ink:#f6e7d8;--muted:#cbb6a1;--line:#604a3b;--soft:#4a3628;--accent:#f1bb85;--dark:#5b3925;--warning:#f4c299;--warnbg:#443024;--glass-fill:rgba(53,36,25,.4816);--glass-shine:rgba(255,221,183,.07);--glass-edge:rgba(255,218,179,.28);--glass-shadow:0 18px 44px rgba(20,10,2,.19),0 2px 6px rgba(18,8,1,.12);--glass-inner:rgba(202,150,104,.3304);--glass-line:rgba(220,178,139,.21);--glass-primary:rgba(169,103,56,.19);--glass-caption:#dbc1a5;--glass-badge:#f1bb85;--bus-body:#b68058;--bus-window:#453326;--bus-wheel:#d2ac87;--bus-roof:#d7a173;--bus-outline:#d1a071}
@@ -325,6 +331,17 @@ html.ambient-paused .edge-animated .energy-frame :is(.energy-orbit,.energy-halo,
 @media(prefers-reduced-motion:reduce){.energy-frame :is(.energy-orbit,.energy-halo,.energy-spark){animation:none!important}.energy-orbit{transform:rotate(26deg)}.energy-halo{opacity:.4}.energy-spark{opacity:.5}}
 @media(forced-colors:active){.energy-frame{display:none}.edge-animated{box-shadow:none!important}}
 @media print{.energy-frame{display:none}.edge-animated{box-shadow:none!important}}
+
+/* Keep the mobile perimeter moving without rotating two oversized masked layers. */
+@media (pointer:coarse), (max-width:760px) {
+ .energy-frame .energy-orbit,.energy-frame .energy-halo{display:none}
+ .energy-frame .energy-rim{padding:0;border:2px solid var(--edge-a);mask:none;-webkit-mask:none}
+ .energy-rim::before,.energy-rim::after{content:'';position:absolute;width:40%;height:2px;background:linear-gradient(90deg,transparent,var(--edge-hot),var(--edge-b),transparent);animation:edge-trace 3.6s ease-in-out infinite alternate paused}
+ .energy-rim::before{top:0;left:0}.energy-rim::after{bottom:0;left:0;animation-direction:alternate-reverse}
+ html:not(.ambient-paused) .edge-visible .energy-rim::before,html:not(.ambient-paused) .edge-visible .energy-rim::after{animation-play-state:running}
+ @keyframes edge-trace{to{transform:translateX(150%)}}
+}
+@media(prefers-reduced-motion:reduce){.energy-rim::before,.energy-rim::after{animation:none!important}}
 
 .brand-icon{flex-shrink:0;--logo-accent:#d99b71}
 html[data-theme=dark] .brand-icon{--logo-accent:#efb786}
@@ -967,7 +984,7 @@ const SearchPicker=(()=>{
  }).join('');const end=C.station(routes[routeIndex].path.at(-1).ID);html+=`<div class="leg end"><i class="node"></i><div class="leg-header"><div><strong class="station-name">${e(end.name)}</strong><span class="station-en">${e(end.nameEN)}</span></div><span class="leg-platform">抵達</span></div></div>`;return html;}
  function etaContext(seg){if(!seg)return '';const first=etaIndex===0;if(first&&seg.startIndex===0)return '起點站目前班次 · 請預留步行到月台的時間';if(first)return `先步行至${stationName(seg.from.ID)}；下列為該站現在班次，不保證趕及。`;return '轉車站目前班次，並非你抵達時的班次。';}
  function setLive(live){$('liveDot')?.classList.toggle('live',live);}
- function etaMessage(title,body,seg){if(!$('etaContent'))return;setLive(false);$('etaContent').innerHTML=`${seg?`<div class="eta-title">${e(stationName(seg.from.ID))} · ${e(seg.line.name)}</div>`:''}<div class="eta-empty"><strong>${e(title)}</strong>${e(body)}</div>${seg?`<div class="eta-note">${e(etaContext(seg))}</div>`:''}`;}
+ function etaMessage(title,body,seg){if(!$('etaContent'))return;setLive(false);const markup=`${seg?`<div class="eta-title">${e(stationName(seg.from.ID))} · ${e(seg.line.name)}</div>`:''}<div class="eta-empty"><strong>${e(title)}</strong>${e(body)}</div>${seg?`<div class="eta-note">${e(etaContext(seg))}</div>`:''}`;if($('etaContent').innerHTML!==markup)$('etaContent').innerHTML=markup;}
  async function loadEta(manual=false){
   if(!railActive)return;
   clearTimeout(etaTimer);const seg=rideLegs[etaIndex];if(!seg){etaMessage('這段路程只需步行','無需乘搭列車，沿站間連接通道前往即可。');$('refreshEta')?.setAttribute('hidden','');return;}
@@ -990,9 +1007,14 @@ const SearchPicker=(()=>{
   const list=state.trains.filter(t=>t.arrival>=now-10000);
   if(!list.length){etaMessage(state.delay?'列車資料受服務情況影響':'暫未有合適班次',state.delay?'官方未提供可用班次，請留意車站公告。':'目前未有能到達這段下車站的列車資料；可能尚未公布、已過尾班或有特別安排。',seg);return;}
   const first=list[0],seconds=Math.max(0,Math.ceil((first.arrival-now)/1000)),count=first.arrival<now?'已到站':seconds<=10?'即將到站':seconds<60?'少於 1':String(Math.ceil(seconds/60)),unit=seconds<=10?'':'分鐘';setLive(!state.delay);
-  const template=`<div class="eta-title">${e(stationName(seg.from.ID))} · ${e(seg.line.name)}</div><div class="eta-primary"><div class="eta-count${seconds<=10||seconds<60?' word':''}" id="etaCount">${seconds>=60?'<span class="eta-approx">約</span>':''}${e(count)}${unit?`<small>${unit}</small>`:''}</div><div class="platform"><span>月台</span><b id="etaPlatform">${e(first.plat||'—')}</b></div></div><div class="eta-dest"><i class="line-dot" style="--route-color:#${seg.line.color}"></i><span id="etaDest">往${e(C.aliases.get(first.dest)?.name||first.dest)}${first.route==='RAC'?'（經馬場）':''}</span></div><div class="eta-following" id="etaFollowing">${list.slice(1,3).map(t=>`<span>${Math.max(1,Math.ceil((t.arrival-now)/60000))} 分鐘 · ${e(C.aliases.get(t.dest)?.name||t.dest)}</span>`).join('')}</div><div class="eta-updated" id="etaUpdated">官方資料 ${timeFmt.format(state.updated)} · 約 ${Math.floor(age/1000)} 秒前${state.delay?' · 有延誤提示':''}</div><div class="eta-note">${e(etaContext(seg))}</div>`;
-  // Refresh only when the visible rounded values change, avoiding a blinking live card.
-  if(!$('etaCount')){$('etaContent').innerHTML=template;}else{const parsed=new DOMParser().parseFromString(template,'text/html');for(const id of ['etaCount','etaPlatform','etaDest','etaFollowing','etaUpdated']){const target=$(id),next=parsed.getElementById(id);if(target&&next){if(target.innerHTML!==next.innerHTML)target.innerHTML=next.innerHTML;target.className=next.className;}}}
+  const template=`<div class="eta-title">${e(stationName(seg.from.ID))} · ${e(seg.line.name)}</div><div class="eta-primary"><div class="eta-count${seconds<=10||seconds<60?' word':''}" id="etaCount">${seconds>=60?'<span class="eta-approx">約</span>':''}${e(count)}${unit?`<small>${unit}</small>`:''}</div><div class="platform"><span>月台</span><b id="etaPlatform">${e(first.plat||'—')}</b></div></div><div class="eta-dest"><i class="line-dot" style="--route-color:#${seg.line.color}"></i><span id="etaDest">往${e(C.aliases.get(first.dest)?.name||first.dest)}${first.route==='RAC'?'（經馬場）':''}</span></div><div class="eta-following" id="etaFollowing">${list.slice(1,3).map(t=>`<span>${Math.max(1,Math.ceil((t.arrival-now)/60000))} 分鐘 · ${e(C.aliases.get(t.dest)?.name||t.dest)}</span>`).join('')}</div><div class="eta-updated" id="etaUpdated">官方資料 ${timeFmt.format(state.updated)} · 約 <span id="etaContentAge"></span>${state.delay?' · 有延誤提示':''}</div><div class="eta-note">${e(etaContext(seg))}</div>`;
+  const content=$('etaContent');
+  if(content.lastTimetable!==template||!$('etaContentAge')){
+   content.innerHTML=template;
+   content.lastTimetable=template;
+  }
+  const ageLabel=$('etaContentAge'),ageText=Math.floor(age/1000)+' 秒前';
+  if(ageLabel.textContent!==ageText)ageLabel.textContent=ageText;
  }
  document.addEventListener('visibilitychange',()=>{if(document.hidden){clearTimeout(etaTimer);}else{hkClock();renderEta();if(railActive&&!routeBusy&&rideLegs.length)loadEta();}});
  window.addEventListener('online',()=>{if(railActive&&rideLegs.length&&!routeBusy)loadEta(true);});
@@ -1575,17 +1597,23 @@ const BusService=(()=>{
  function renderFavoriteButton(){if(!$('busFavoriteButton'))return;const b=$('busFavoriteButton');b.hidden=!selectedStop;if(!selectedStop)return;const active=favorites.some(f=>f.id===keyFor(variant,selectedStop));b.innerHTML=icon('star',active);b.classList.toggle('bus-fav-active',active);b.setAttribute('aria-label',active?'取消收藏這個上車站':'收藏這個上車站');b.setAttribute('aria-pressed',String(active));}
  function toggleFavorite(){if(!selectedStop)return;const id=keyFor(variant,selectedStop),i=favorites.findIndex(f=>f.id===id);if(i>=0){favorites.splice(i,1);announce('已取消收藏。');}else{favorites.unshift({id,key:variant.key,route:variant.route,co:variant.co,dest:variant.dest,stopId:selectedStop.id,seq:selectedStop.seq,name:selectedStop.name});favorites=favorites.slice(0,12);announce('已收藏這個上車站。');}storage.set('favorites',favorites);renderFavoriteButton();renderFavorites();}
  function renderFavorites(){$('busFavorites').hidden=!favorites.length;$('busFavoritesList').innerHTML=favorites.map((f,i)=>`<button class="bus-favorite-item" data-fav="${i}"><b>${e(f.route)}</b><span>${e(f.name)}<small>${e(B.companies[f.co].name)} · 往${e(f.dest)}</small></span></button>`).join('');$('busFavoritesList').querySelectorAll('button').forEach(b=>b.onclick=()=>{const f=favorites[Number(b.dataset.fav)],v=all.find(x=>x.key===f.key);if(!v){announce('這條收藏路線的目錄暫未載入。');$('busCatalogAlert').hidden=false;$('busCatalogAlert').textContent='收藏路線暫未找到，請確認營辦商目錄已載入，或重新搜尋路線。';return;}chooseGroup(v.co+':'+v.route,{key:v.key,id:f.stopId,seq:f.seq});});}
- function message(title,body,retry=false){if(!$('busEtaContent'))return;$('busLiveDot')?.classList.remove('live');$('busEtaContent').innerHTML=`${selectedStop?`<div class="bus-eta-location">${e(selectedStop.name)} · 往${e(variant.dest)}</div>`:''}<div class="bus-state"><strong>${e(title)}</strong>${e(body)}${retry?'<button id="busRetryEta">重新取得到站資料</button>':''}</div>`;if($('busRetryEta'))$('busRetryEta').onclick=()=>loadETA(true);}
+ function message(title,body,retry=false){if(!$('busEtaContent'))return;$('busLiveDot')?.classList.remove('live');const markup=`${selectedStop?`<div class="bus-eta-location">${e(selectedStop.name)} · 往${e(variant.dest)}</div>`:''}<div class="bus-state"><strong>${e(title)}</strong>${e(body)}${retry?'<button id="busRetryEta">重新取得到站資料</button>':''}</div>`;if($('busEtaContent').innerHTML!==markup)$('busEtaContent').innerHTML=markup;if($('busRetryEta'))$('busRetryEta').onclick=()=>loadETA(true);}
  async function loadETA(manual=false){clearTimeout(etaTimer);if(!enabled||!selectedStop||document.hidden)return;if(!navigator.onLine){feed=null;message('目前沒有網絡','恢復連線後會重新取得巴士資料。',true);return;}
   etaCtl?.abort();etaCtl=new AbortController();const signal=etaCtl.signal,token=++etaToken,rt=routeToken,v=variant,s=selectedStop;etaBusy=true;let refresh=30000;$('busRefreshButton').disabled=true;$('busRefreshButton').classList.add('spin');if(manual){feed=null;message('正在更新','向官方取得這個車站的到站預報。');$('busNotices').innerHTML='';}
   try{const result=await A.arrivals(v,s,signal);if(signal.aborted||token!==etaToken||rt!==routeToken)return;feed=result;refresh=result.refresh;renderETA();}
   catch(err){if(signal.aborted||token!==etaToken||rt!==routeToken)return;feed=null;if(err.status===429)refresh=60000;message('暫時未能更新',errorText(err),true);}
   finally{if(token===etaToken&&rt===routeToken){etaBusy=false;if($('busRefreshButton')){$('busRefreshButton').disabled=false;$('busRefreshButton').classList.remove('spin');}if(enabled&&!document.hidden)etaTimer=setTimeout(()=>loadETA(),refresh);}}
  }
- function renderETA(){if(!feed||!enabled||!selectedStop||!$('busEtaContent'))return;const state=B.current(feed),now=state.now||Date.now();$('busNotices').innerHTML=state.notices.map(n=>`<div class="notice">${e(n)}</div>`).join('');if(state.kind==='stale'){message('資料已過期','已停止顯示舊倒數，請更新後再查看。',true);return;}if(state.kind==='suspended'){message('此站暫停服務','請留意營辦商公告及現場安排。');return;}if(!state.arrivals.length){message('暫未有到站預報',state.notices.length?'請查看下方的官方提示。':'官方未提供這個方向及車站的即將到站班次，可能尚未公布、已過服務時間或只在指定時段行駛。',true);return;}
+ function renderETA(){if(!feed||!enabled||!selectedStop||!$('busEtaContent'))return;const state=B.current(feed),now=state.now||Date.now();const notices=state.notices.map(n=>`<div class="notice">${e(n)}</div>`).join('');if($('busNotices').innerHTML!==notices)$('busNotices').innerHTML=notices;if(state.kind==='stale'){message('資料已過期','已停止顯示舊倒數，請更新後再查看。',true);return;}if(state.kind==='suspended'){message('此站暫停服務','請留意營辦商公告及現場安排。');return;}if(!state.arrivals.length){message('暫未有到站預報',state.notices.length?'請查看下方的官方提示。':'官方未提供這個方向及車站的即將到站班次，可能尚未公布、已過服務時間或只在指定時段行駛。',true);return;}
   const a=state.arrivals[0],c=B.countdown(a,now),fresh=state.sourceTime?'官方資料 '+clock.format(state.updated):'取得時間 '+clock.format(state.received),age=Math.floor((Date.now()-state.received)/1000);$('busLiveDot').classList.toggle('live',!a.scheduled);
-  const template=`<div class="bus-eta-location">${e(selectedStop.name)} · 往${e(a.dest)}</div><div class="bus-next-count${c.word?' is-word':''}" id="busNextCount">${!c.word?'<span class="eta-approx">約</span>':''}${e(c.value)}${c.unit?`<small>${c.unit}</small>`:''}</div><div class="bus-eta-clock" id="busNextClock">${a.ambiguous?'請留意現場班次':`${a.mode==='departure'?'預計開出':'預計到站'} <time>${clock.format(a.at)}</time>`}</div><div class="bus-eta-type" id="busEtaType"><span>${a.scheduled?'預定班次':'實時預報'}</span>${a.mode==='departure'?'<span>總站開出時間</span>':''}${a.wheelchair?'<span>輪椅設施</span>':''}</div><div class="bus-eta-remark" id="busEtaRemark">${e(a.remark)}</div><ol class="bus-next-list" id="busNextList">${state.arrivals.slice(1).map(b=>{const d=B.countdown(b,now);return `<li><time>${clock.format(b.at)}</time><span>${b.scheduled?'預定班次':'實時預報'}<small>${e(b.remark||('往'+b.dest))}${b.mode==='departure'?' · 開出':''}</small></span><b>${e(d.value)}${d.unit?' 分':''}</b></li>`;}).join('')}</ol><div class="bus-update-info" id="busUpdateInfo">${fresh} · ${age<5?'剛剛更新':age+' 秒前取得'}<br>約每 ${Math.round(state.refresh/1000)} 秒更新 · 離開巴士頁會暫停</div>`;
-  if(!$('busNextCount'))$('busEtaContent').innerHTML=template;else{const doc=new DOMParser().parseFromString(template,'text/html');for(const id of ['busNextCount','busNextClock','busEtaType','busEtaRemark','busNextList','busUpdateInfo']){const old=$(id),next=doc.getElementById(id);if(old&&next){if(old.innerHTML!==next.innerHTML)old.innerHTML=next.innerHTML;old.className=next.className;}}const location=$('busEtaContent').querySelector('.bus-eta-location'),nextLocation=doc.querySelector('.bus-eta-location');if(location.textContent!==nextLocation.textContent)location.textContent=nextLocation.textContent;}
+  const template=`<div class="bus-eta-location">${e(selectedStop.name)} · 往${e(a.dest)}</div><div class="bus-next-count${c.word?' is-word':''}" id="busNextCount">${!c.word?'<span class="eta-approx">約</span>':''}${e(c.value)}${c.unit?`<small>${c.unit}</small>`:''}</div><div class="bus-eta-clock" id="busNextClock">${a.ambiguous?'請留意現場班次':`${a.mode==='departure'?'預計開出':'預計到站'} <time>${clock.format(a.at)}</time>`}</div><div class="bus-eta-type" id="busEtaType"><span>${a.scheduled?'預定班次':'實時預報'}</span>${a.mode==='departure'?'<span>總站開出時間</span>':''}${a.wheelchair?'<span>輪椅設施</span>':''}</div><div class="bus-eta-remark" id="busEtaRemark">${e(a.remark)}</div><ol class="bus-next-list" id="busNextList">${state.arrivals.slice(1).map(b=>{const d=B.countdown(b,now);return `<li><time>${clock.format(b.at)}</time><span>${b.scheduled?'預定班次':'實時預報'}<small>${e(b.remark||('往'+b.dest))}${b.mode==='departure'?' · 開出':''}</small></span><b>${e(d.value)}${d.unit?' 分':''}</b></li>`;}).join('')}</ol><div class="bus-update-info" id="busUpdateInfo">${fresh} · <span id="busEtaContentAge"></span><br>約每 ${Math.round(state.refresh/1000)} 秒更新 · 離開巴士頁會暫停</div>`;
+  const content=$('busEtaContent');
+  if(content.lastTimetable!==template||!$('busEtaContentAge')){
+   content.innerHTML=template;
+   content.lastTimetable=template;
+  }
+  const ageLabel=$('busEtaContentAge'),ageText=age<5?'剛剛更新':age+' 秒前取得';
+  if(ageLabel.textContent!==ageText)ageLabel.textContent=ageText;
  }
  document.addEventListener('visibilitychange',()=>{if(document.hidden){clearTimeout(etaTimer);etaCtl?.abort();etaToken++;etaBusy=false;}else if(enabled)resumeBus();});window.addEventListener('offline',()=>{if(enabled){stopETA();message('目前沒有網絡','恢復連線後會重新取得巴士資料。',true);}});window.addEventListener('online',()=>{if(enabled){if(Object.values(statuses).includes('error'))loadCatalog(true);if(selectedStop)loadETA(true);}});setInterval(()=>{if(enabled&&!document.hidden&&!document.documentElement.hasAttribute('data-motion'))renderETA();},1000);
  $('busOpenSearchIcon').innerHTML=icon('search');$('busOpenRoutes').onclick=()=>{$('busRouteSearch').value='';coFilter='all';renderFilters();openRouteDialog();};$('busRouteSearch').addEventListener('compositionend',refreshRouteSearch);
@@ -1613,44 +1641,50 @@ const BusService=(()=>{
 })();
 </script>
 <script>'use strict';
-(()=>{
- const host=document.getElementById('ambientNetwork');if(!host||!Element.prototype.animate)return;
- const root=document.documentElement,reduced=matchMedia('(prefers-reduced-motion: reduce)');
- const routes=[['ambientMint',29000,.05,'#658d77'],['ambientOchre',38000,.18,'#c78b63'],['ambientSage',33000,.17,'#8b9f6f'],['ambientLime',42000,.37,'#9db464'],['ambientBlue',46000,.64,'#739f98']];
- const lights=routes.map(([id,duration,phase,color])=>{const el=document.createElement('span');el.className='ambient-traveler';el.style.setProperty('--train-color',color);el.style.setProperty('--train-glow',color+'66');host.append(el);return {el,path:document.getElementById(id),duration,phase,animation:null};});
- let timer=0,paused=false,needsSize=true,width=0,height=0;
- function shouldPause(){return document.hidden||reduced.matches||root.hasAttribute('data-motion')||!!document.querySelector('dialog[open]');}
- function sync(){const next=shouldPause();if(paused!==next){paused=next;root.classList.toggle('ambient-paused',paused);}for(const light of lights){const a=light.animation;if(!a)continue;if(paused||root.dataset.mode==='bus')a.pause();else if(a.playState!=='running')a.play();}
-  if(!paused&&root.dataset.mode!=='bus'&&needsSize&&!timer)resize();
+(() => {
+ const host = document.getElementById('ambientNetwork');
+ const root = document.documentElement;
+ const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+ const layer = document.createElement('div');
+ layer.className = 'ambient-tracks';
+ host.append(layer);
+ const routes = [
+  ['ambientMint',29,.05,'#658d77'], ['ambientOchre',38,.18,'#c78b63'],
+  ['ambientSage',33,.17,'#8b9f6f'], ['ambientLime',42,.37,'#9db464'],
+  ['ambientBlue',46,.64,'#739f98']
+ ];
+ for (const [id, seconds, phase, color] of routes) {
+  const light = document.createElement('span');
+  light.className = 'ambient-traveler';
+  light.style.offsetPath = 'path("' + document.getElementById(id).getAttribute('d') + '")';
+  light.style.setProperty('--train-color',color);
+  light.style.setProperty('--train-glow',color+'66');
+  light.style.animationDuration = seconds+'s';
+  light.style.animationDelay = (-seconds*phase)+'s';
+  layer.append(light);
  }
- function build(){
-  timer=0;
-  if(shouldPause()||root.dataset.mode==='bus')return;
-  const bounds=host.getBoundingClientRect();if(!bounds.width||!bounds.height)return;
-  needsSize=false;if(width===bounds.width&&height===bounds.height)return;
-  width=bounds.width;height=bounds.height;
-  for(const light of lights){
-   const {path,el,duration,phase}=light,matrix=path.getScreenCTM();if(!matrix)continue;
-   const length=path.getTotalLength(),frames=[],steps=300;
-   for(let i=0;i<=steps;i++){
-    const p=path.getPointAtLength(length*i/steps),q=path.getPointAtLength(Math.min(length,length*i/steps+.5));
-    const x=matrix.a*p.x+matrix.c*p.y+matrix.e-bounds.left,y=matrix.b*p.x+matrix.d*p.y+matrix.f-bounds.top;
-    const angle=Math.atan2(matrix.b*(q.x-p.x)+matrix.d*(q.y-p.y),matrix.a*(q.x-p.x)+matrix.c*(q.y-p.y));
-    const opacity=Math.min(1,i/6,(steps-i)/6)*.68;
-    frames.push({offset:i/steps,transform:`translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0) rotate(${angle.toFixed(4)}rad)`,opacity});
-   }
-   const time=light.animation?.currentTime??duration*phase;light.animation?.cancel();
-   light.animation=el.animate(frames,{duration,iterations:Infinity,easing:'linear'});light.animation.currentTime=time;
-  }
-  sync();
+ function fit() {
+  const {width,height} = host.getBoundingClientRect();
+  // Match the SVG's xMidYMid slice without rebuilding any motion paths.
+  const scale = Math.max(width/1440,height/1100);
+  layer.style.transform = 'translate(' + (width-1440*scale)/2 + 'px,' +
+   (height-1100*scale)/2 + 'px) scale(' + scale + ')';
  }
- const resize=()=>{needsSize=true;clearTimeout(timer);timer=setTimeout(build,120);};
- if('ResizeObserver'in window)new ResizeObserver(resize).observe(host);else window.addEventListener('resize',resize,{passive:true});
- document.addEventListener('visibilitychange',sync);reduced.addEventListener('change',sync);
- new MutationObserver(sync).observe(root,{attributes:true,attributeFilter:['data-motion','class','data-mode']});
- const dialogs=new MutationObserver(sync);document.querySelectorAll('dialog').forEach(d=>dialogs.observe(d,{attributes:true,attributeFilter:['open']}));
- window.addEventListener('pagehide',()=>{for(const l of lights)l.animation?.pause();});window.addEventListener('pageshow',sync);
- sync();
+ let away = false;
+ function sync() {
+  root.classList.toggle('ambient-paused', away || document.hidden || reduced.matches ||
+   root.hasAttribute('data-motion') || !!document.querySelector('dialog[open]'));
+ }
+ if ('ResizeObserver' in window) new ResizeObserver(fit).observe(host);
+ else window.addEventListener('resize',fit,{passive:true});
+ document.addEventListener('visibilitychange',sync);
+ reduced.addEventListener('change',sync);
+ new MutationObserver(sync).observe(root,{attributes:true,attributeFilter:['data-motion']});
+ const dialogs = new MutationObserver(sync);
+ document.querySelectorAll('dialog').forEach(d=>dialogs.observe(d,{attributes:true,attributeFilter:['open']}));
+ window.addEventListener('pagehide',()=>{away=true;sync();});
+ window.addEventListener('pageshow',()=>{away=false;sync();fit();});
+ sync();fit();
 })();
 </script>
 <script>'use strict';
