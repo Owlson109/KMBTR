@@ -48,6 +48,12 @@ dialog{border:1px solid var(--line);border-radius:24px;padding:0;background:var(
 /* Touch layouts use a single page scroller; desktop lists can chain at edges. */
 @media(max-width:760px),(pointer:coarse){.bus-stop-list{max-height:none;overflow:visible}}
 
+.bus-auto-setting{display:flex;align-items:center;gap:8px;min-height:42px;margin-top:6px;font-size:14px;color:var(--ink);cursor:pointer}
+.bus-auto-setting input{width:17px;height:17px;accent-color:var(--ink)}
+.bus-geo-tools{margin-top:12px;font-size:13px;color:var(--muted)}
+.bus-geo-tools button{border:1px solid var(--line);border-radius:14px;padding:8px 13px;color:var(--ink);background:var(--glass-inner)}
+.bus-geo-tools p{margin:6px 0 0;line-height:1.6}
+
 /* Keep a single old viewport. The revealed page and all its controls stay live. */
 html[data-motion]{view-transition-name:transit-scene}
 html[data-motion][data-motion-live]{view-transition-name:none}
@@ -604,9 +610,10 @@ html[data-theme=dark] .lrt-wire { stroke: #e6c471; }
   <section class="search-card" aria-labelledby="busSearchTitle">
    <h2 id="busSearchTitle"><span id="busFormIcon"></span>等一班，剛好的車。</h2>
    <button type="button" class="bus-open-routes" id="busOpenRoutes" aria-haspopup="dialog" aria-controls="busRouteDialog"><span id="busOpenSearchIcon"></span><span><strong id="busSelectedRouteLabel">搜尋巴士路線</strong><small id="busSelectedRouteHint">輸入編號或目的地，即時顯示列表</small></span></button>
+   <label class="bus-auto-setting"><input type="checkbox" id="busAutoStop"> 搜尋路線時用定位選上車站</label>
    <section class="bus-favorites" id="busFavorites" hidden><div class="small-label">收藏的上車站</div><div class="bus-favorites-list" id="busFavoritesList"></div></section>
   </section>
-  <div class="aside-note"><span id="busNoteIcon"></span><span>先選路線及方向，再選上車站。同號碼、不同營辦商的路線會分開顯示。</span></div>
+  <div class="aside-note"><span id="busNoteIcon"></span><span>開啟定位後會選取目前方向最近的上車站。你可以隨時更改方向或車站。同號碼、不同營辦商的路線會分開顯示。</span></div>
  </aside>
  <section class="bus-display-panel" id="busBoard" aria-label="巴士到站時刻"></section>
 </main>
@@ -1457,7 +1464,21 @@ const BusCore = (() => {
  }
  function countdown(a,now){const secs=(a.at-now)/1000;if(a.ambiguous)return{value:a.raw||'即將到站／已離開',unit:'',word:true};if(secs<=30)return{value:a.mode==='departure'?'即將開出':'即將到站',unit:'',word:true};if(secs<60)return{value:'少於 1',unit:'分鐘',word:true};return{value:String(Math.ceil(secs/60)),unit:'分鐘',word:false};}
  function current(f,now=Date.now()){if(!f)return null;const at=now+f.offset;if(now-f.received>180000||(f.sourceTime&&at-f.updated>240000))return{...f,kind:'stale',arrivals:[]};return{...f,arrivals:f.arrivals.filter(a=>a.at>=at-15000),now:at};}
- return {mtr,companies,esc,clean,norm,stamp,compare,routeList,groups,search,stopList,sameStop,feed,countdown,current};
+ function nearestBoardingStop(rows,latitude,longitude){
+  if(!Number.isFinite(latitude)||!Number.isFinite(longitude))return null;
+  const radians=Math.PI/180;
+  let nearest=null;
+  // The final occurrence is the alighting terminus, including on circular routes.
+  for(const stop of rows.slice(0,-1)){
+   if(!(stop.lat>=22&&stop.lat<=23&&stop.lng>=113&&stop.lng<=115))continue;
+   const a=Math.sin((stop.lat-latitude)*radians/2)**2+
+    Math.cos(latitude*radians)*Math.cos(stop.lat*radians)*Math.sin((stop.lng-longitude)*radians/2)**2;
+   const metres=12742000*Math.asin(Math.sqrt(Math.min(1,a)));
+   if(!nearest||metres<nearest.metres)nearest={stop,metres};
+  }
+  return nearest;
+ }
+ return {nearestBoardingStop,mtr,companies,esc,clean,norm,stamp,compare,routeList,groups,search,stopList,sameStop,feed,countdown,current};
 })();
 
 </script>
@@ -1515,13 +1536,43 @@ const BusService=(()=>{
  let stopCtl=null,etaCtl=null,etaTimer=null,routeToken=0,etaToken=0,etaBusy=false,stopError='',searchTimer=null,restored=false;
  const sources={KMB:[],CTB:[],NLB:[],MTRB:B.mtr.routes},statuses={KMB:'loading',CTB:'loading',NLB:'loading',MTRB:'ok'};
  let favorites=storage.get('favorites',[]);if(!Array.isArray(favorites))favorites=[];favorites=favorites.filter(f=>f&&typeof f.key==='string'&&typeof f.stopId==='string'&&B.companies[f.co]).slice(0,12);
+ let geoRevision=0;
+ const autoStop=$('busAutoStop');
+ autoStop.checked=storage.get('autoStop',true)===true;
+ autoStop.onchange=()=>{
+  storage.set('autoStop',autoStop.checked);
+  cancelLocation();
+  if(autoStop.checked)locateStop();
+ };
+ function cancelLocation(){
+  geoRevision++;
+  if($('busGeoStatus'))$('busGeoStatus').textContent='';
+ }
+ function locateStop(){
+  if(!enabled||!stopRows.length||document.hidden)return;
+  const status=$('busGeoStatus'),revision=++geoRevision,token=routeToken;
+  const current=()=>revision===geoRevision&&token===routeToken&&enabled&&!document.hidden;
+  if(!navigator.geolocation){status.textContent='此瀏覽器未能定位，可手動選擇上車站。';return;}
+  status.textContent='正在定位，亦可直接手動選站…';
+  navigator.geolocation.getCurrentPosition(({coords})=>{
+   if(!current())return;
+   const nearest=B.nearestBoardingStop(stopRows,coords.latitude,coords.longitude);
+   if(!nearest){status.textContent='未有可定位的上車站，請手動選站。';return;}
+   const metres=nearest.metres;
+   const distance=metres<1000?Math.round(metres)+' 米':(metres/1000).toFixed(1)+' 公里';
+   chooseStop(nearest.stop.seq,false,true);
+   status.textContent='此方向最近上車站 · 直線距離約 '+distance+(coords.accuracy>150?'。定位較粗略，請核對站名。':'');
+  },error=>{
+   if(current())status.textContent=(error.code===1?'未獲位置權限':error.code===3?'定位逾時':'暫時未能定位')+'，可手動選站或重新定位。';
+  },{enableHighAccuracy:true,maximumAge:30000,timeout:10000});
+ }
  const last=storage.get('last',null);
  function announce(text){$('busAnnouncement').textContent=text;}
  function errorText(err){if(!navigator.onLine)return '目前沒有網絡，恢復連線後請重試。';return err.name==='AbortError'?'連線逾時，請稍後重試。':err instanceof TypeError?'暫時未能連接官方資料，請檢查網絡後重試。':err.message;}
  function stopETA(){clearTimeout(etaTimer);etaCtl?.abort();etaToken++;etaBusy=false;feed=null;}
  function scrollBoard(force=false){if(force||innerWidth<=760)$('busBoard').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});}
  function setMode(bus){enabled=bus;$('railWorkspace').hidden=bus;$('busWorkspace').hidden=!bus;document.documentElement.dataset.mode=bus?'bus':'rail';updateBrowserColor();$('busModeButton').innerHTML=icon(bus?'train':'bus')+`<span>${bus?'鐵路路線':'巴士到站'}</span>`;$('busModeButton').setAttribute('aria-pressed',String(bus));$('busModeButton').setAttribute('aria-label',bus?'返回鐵路路線':'開啟巴士到站');$('heroTitle').innerHTML=bus?'APP1933，<br>落雨<em>記得收衫。</em>':'Bye Bye,<br><em>MTR Mobile.</em>';$('heroEyebrow').textContent=bus?'HONG KONG · THE NEXT BUS':'HONG KONG · A JOURNEY IN LINES';$('heroSubtitle').textContent=bus?'唔使急最緊要快':'高速回家，不再浮誇';document.dispatchEvent(new CustomEvent('atelier:mode',{detail:{mode:bus?'bus':'rail'}}));
-  if(!bus)stopETA();
+  if(!bus){cancelLocation();stopETA();}
  }
  function ensureCatalog(){if(!started){started=true;void loadCatalog();}}
  function resumeBus(){
@@ -1580,19 +1631,19 @@ const BusService=(()=>{
  async function chooseVariant(key,restore){const next=selectedGroup?.variants.find(v=>v.key===key);if(!next)return;stopCtl?.abort();stopCtl=new AbortController();const signal=stopCtl.signal,token=++routeToken;stopETA();variant=next;selectedStop=null;stopRows=[];stopError='';boardBusy=true;renderBoard();
   try{const rows=await A.stops(next,signal);if(signal.aborted||token!==routeToken)return;stopRows=rows;if(!rows.length)stopError='官方未提供這個方向的車站。請選擇另一個方向，或稍後重試。';}
   catch(err){if(signal.aborted||token!==routeToken)return;stopError=errorText(err);}
-  finally{if(token===routeToken&&!signal.aborted){boardBusy=false;renderStops();if(restore){const found=stopRows.find(s=>s.id===restore.id&&Number(s.seq)===Number(restore.seq))||stopRows.find(s=>s.id===restore.id);if(found)chooseStop(found.seq,false);}announce('已載入'+variant.route+'往'+variant.dest+'，請選擇上車站。');}}
+  finally{if(token===routeToken&&!signal.aborted){boardBusy=false;renderStops();if(restore){const found=stopRows.find(s=>s.id===restore.id&&Number(s.seq)===Number(restore.seq))||stopRows.find(s=>s.id===restore.id);if(found)chooseStop(found.seq,false);}else if(autoStop.checked&&stopRows.length)locateStop();announce('已載入'+variant.route+'往'+variant.dest+'，請選擇上車站。');}}
  }
  function renderBoard(){if(!variant){placeholder();return;}
-  const v=variant;$('busBoard').innerHTML=`<div class="bus-summary"><section class="bus-service-card" aria-label="已選巴士路線"><div class="bus-service-top"><span>${e(B.companies[v.co].name)}</span>${icon('bus')}</div><div class="bus-service-number">${e(v.route)}</div><div class="bus-destination"><small>前往方向</small>${e(v.dest)}</div><div class="bus-direction"><span class="bus-select-label" id="busDirectionLabel">選擇方向／班次</span>${directionTrigger(v)}</div><div class="bus-selected-stop" id="busSelectedStop"><small>上車地點</small><strong>請從下方選擇車站</strong><button id="busGoToStops">${icon('pin')}選擇上車站</button></div></section><section class="bus-arrivals-card" aria-label="巴士到站預報"><div class="section-heading"><h3><i class="live-dot" id="busLiveDot"></i>下一班巴士</h3><div class="bus-arrival-actions"><button class="icon-btn" id="busFavoriteButton" aria-label="收藏這個上車站" hidden>${icon('star')}</button><button class="icon-btn refresh" id="busRefreshButton" aria-label="更新巴士到站時間" disabled>${icon('refresh')}</button></div></div><div id="busEtaContent"><div class="bus-state"><strong>你在哪一個站？</strong>選好上車地點後，就會顯示官方到站預報。</div></div></section></div><div class="bus-notices" id="busNotices"></div><section class="bus-stops-card"><div class="bus-stops-title"><h3>選擇上車站</h3><small id="busStopCount">正在載入車站</small></div><div class="bus-search">${icon('search')}<input type="search" id="busStopSearch" aria-label="搜尋巴士站名或地點" placeholder="搜尋站名或地點" autocomplete="off" maxlength="80"></div><div class="bus-stop-list" id="busStopList" aria-label="沿途巴士站"></div></section><div class="bus-scope-note">${v.co==='CTB'?'城巴站表可能包括特別班次途經站；請以本站預報及現場路線牌為準。':''}到站預報以所選公司、方向及車站為準；聯營路線請同時查詢另一營辦商。班次會受路況、臨時改道及車務安排影響。<div class="bus-source-links"><button class="text-button" id="busSourceInfo">資料來源與覆蓋範圍</button><span>香港時間 · 到站資料連線更新</span></div></div>`;
-  $('busDirection').onclick=openDirection;$('busStopSearch').oninput=renderStops;$('busGoToStops').onclick=focusStops;$('busRefreshButton').onclick=()=>{if(!etaBusy)loadETA(true);};$('busFavoriteButton').onclick=toggleFavorite;$('busSourceInfo').onclick=()=>$('aboutDialog').showModal();renderStops();
+  const v=variant;$('busBoard').innerHTML=`<div class="bus-summary"><section class="bus-service-card" aria-label="已選巴士路線"><div class="bus-service-top"><span>${e(B.companies[v.co].name)}</span>${icon('bus')}</div><div class="bus-service-number">${e(v.route)}</div><div class="bus-destination"><small>前往方向</small>${e(v.dest)}</div><div class="bus-direction"><span class="bus-select-label" id="busDirectionLabel">選擇方向／班次</span>${directionTrigger(v)}</div><div class="bus-selected-stop" id="busSelectedStop"><small>上車地點</small><strong>請從下方選擇車站</strong><button id="busGoToStops">${icon('pin')}選擇上車站</button></div><div class="bus-geo-tools"><button id="busLocate" type="button">定位最近上車站</button><p id="busGeoStatus" role="status"></p></div></section><section class="bus-arrivals-card" aria-label="巴士到站預報"><div class="section-heading"><h3><i class="live-dot" id="busLiveDot"></i>下一班巴士</h3><div class="bus-arrival-actions"><button class="icon-btn" id="busFavoriteButton" aria-label="收藏這個上車站" hidden>${icon('star')}</button><button class="icon-btn refresh" id="busRefreshButton" aria-label="更新巴士到站時間" disabled>${icon('refresh')}</button></div></div><div id="busEtaContent"><div class="bus-state"><strong>你在哪一個站？</strong>選好上車地點後，就會顯示官方到站預報。</div></div></section></div><div class="bus-notices" id="busNotices"></div><section class="bus-stops-card"><div class="bus-stops-title"><h3>選擇上車站</h3><small id="busStopCount">正在載入車站</small></div><div class="bus-search">${icon('search')}<input type="search" id="busStopSearch" aria-label="搜尋巴士站名或地點" placeholder="搜尋站名或地點" autocomplete="off" maxlength="80"></div><div class="bus-stop-list" id="busStopList" aria-label="沿途巴士站"></div></section><div class="bus-scope-note">${v.co==='CTB'?'城巴站表可能包括特別班次途經站；請以本站預報及現場路線牌為準。':''}到站預報以所選公司、方向及車站為準；聯營路線請同時查詢另一營辦商。班次會受路況、臨時改道及車務安排影響。<div class="bus-source-links"><button class="text-button" id="busSourceInfo">資料來源與覆蓋範圍</button><span>香港時間 · 到站資料連線更新</span></div></div>`;
+  $('busLocate').onclick=locateStop; $('busDirection').onclick=openDirection;$('busStopSearch').oninput=renderStops;$('busGoToStops').onclick=focusStops;$('busRefreshButton').onclick=()=>{if(!etaBusy)loadETA(true);};$('busFavoriteButton').onclick=toggleFavorite;$('busSourceInfo').onclick=()=>$('aboutDialog').showModal();renderStops();
  }
- function focusStops(){$('busStopSearch').focus();$('busStopSearch').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'});}
- function renderStops(){if(!$('busStopList'))return;$('busStopCount').textContent=boardBusy?'正在載入車站':stopRows.length+' 個站 · 按行車次序';if(boardBusy){$('busStopList').innerHTML='<div class="bus-loading-inline">正在取得官方車站資料…</div>';return;}
+ function focusStops(){cancelLocation();$('busStopSearch').focus();$('busStopSearch').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'});}
+ function renderStops(){if(!$('busStopList'))return;$('busLocate').disabled=boardBusy||!stopRows.length;$('busStopCount').textContent=boardBusy?'正在載入車站':stopRows.length+' 個站 · 按行車次序';if(boardBusy){$('busStopList').innerHTML='<div class="bus-loading-inline">正在取得官方車站資料…</div>';return;}
   if(stopError){$('busStopList').innerHTML=`<div class="bus-state"><strong>車站暫未載入</strong>${e(stopError)}<button id="busRetryStops">重新載入車站</button></div>`;$('busRetryStops').onclick=()=>chooseVariant(variant.key);return;}
   const q=B.norm($('busStopSearch').value),rows=stopRows.filter(s=>B.norm(s.name+' '+s.en+' '+(s.location||'')+' '+s.seq).includes(q));
   $('busStopList').innerHTML=rows.length?rows.map(s=>`<button class="bus-stop${s.partial?' partial':''}" data-seq="${s.seq}" aria-pressed="${selectedStop?.seq===s.seq}" aria-label="第${s.seq}站 ${e(s.name)}"><span class="bus-stop-seq">${s.seq}</span><span><span class="bus-stop-name">${e(s.name)}</span><span class="bus-stop-en">${e(s.en)}</span>${s.location&&s.location!==s.name?`<span class="bus-stop-extra">${e(s.location)}</span>`:''}${s.partial?'<span class="bus-stop-extra">部分班次途經</span>':''}</span>${selectedStop?.seq===s.seq?`<span class="stop-tick">${icon('check')}</span>`:''}</button>`).join(''):'<div class="bus-empty-list">這個方向沒有符合的車站，試試其他站名。</div>';$('busStopList').querySelectorAll('[data-seq]').forEach(b=>b.onclick=()=>chooseStop(Number(b.dataset.seq)));
  }
- function chooseStop(seq,scroll=true){const s=stopRows.find(x=>x.seq===seq);if(!s)return;selectedStop=s;stopETA();const mapOK=s.lat>=22&&s.lat<=23&&s.lng>=113&&s.lng<=115;$('busSelectedStop').innerHTML=`<small>上車地點 · 第 ${s.seq} 站</small><strong>${e(s.name)}</strong><div class="bus-stop-actions"><button id="busChangeStop">${icon('search')}<span>更改車站</span></button>${mapOK?`<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.lat+','+s.lng)}" target="_blank" rel="noopener noreferrer">${icon('pin')}<span>查看地點</span></a>`:''}</div>`;$('busChangeStop').onclick=focusStops;renderStops();renderFavoriteButton();$('busRefreshButton').disabled=false;storage.set('last',{key:variant.key,stopId:s.id,seq:s.seq});loadETA(true);announce('已選擇'+s.name+'，正在查詢'+variant.route+'的到站時間。');if(scroll)scrollBoard(true);}
+ function chooseStop(seq,scroll=true,automatic=false){if(!automatic)cancelLocation();const s=stopRows.find(x=>x.seq===seq);if(!s)return;selectedStop=s;stopETA();const mapOK=s.lat>=22&&s.lat<=23&&s.lng>=113&&s.lng<=115;$('busSelectedStop').innerHTML=`<small>上車地點 · 第 ${s.seq} 站</small><strong>${e(s.name)}</strong><div class="bus-stop-actions"><button id="busChangeStop">${icon('search')}<span>更改車站</span></button>${mapOK?`<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.lat+','+s.lng)}" target="_blank" rel="noopener noreferrer">${icon('pin')}<span>查看地點</span></a>`:''}</div>`;$('busChangeStop').onclick=focusStops;renderStops();renderFavoriteButton();$('busRefreshButton').disabled=false;storage.set('last',{key:variant.key,stopId:s.id,seq:s.seq});loadETA(true);announce('已選擇'+s.name+'，正在查詢'+variant.route+'的到站時間。');if(scroll)scrollBoard(true);}
  function keyFor(v,s){return v.key+'|'+s.id+'|'+s.seq;}
  function renderFavoriteButton(){if(!$('busFavoriteButton'))return;const b=$('busFavoriteButton');b.hidden=!selectedStop;if(!selectedStop)return;const active=favorites.some(f=>f.id===keyFor(variant,selectedStop));b.innerHTML=icon('star',active);b.classList.toggle('bus-fav-active',active);b.setAttribute('aria-label',active?'取消收藏這個上車站':'收藏這個上車站');b.setAttribute('aria-pressed',String(active));}
  function toggleFavorite(){if(!selectedStop)return;const id=keyFor(variant,selectedStop),i=favorites.findIndex(f=>f.id===id);if(i>=0){favorites.splice(i,1);announce('已取消收藏。');}else{favorites.unshift({id,key:variant.key,route:variant.route,co:variant.co,dest:variant.dest,stopId:selectedStop.id,seq:selectedStop.seq,name:selectedStop.name});favorites=favorites.slice(0,12);announce('已收藏這個上車站。');}storage.set('favorites',favorites);renderFavoriteButton();renderFavorites();}
@@ -1615,7 +1666,7 @@ const BusService=(()=>{
   const ageLabel=$('busEtaContentAge'),ageText=age<5?'剛剛更新':age+' 秒前取得';
   if(ageLabel.textContent!==ageText)ageLabel.textContent=ageText;
  }
- document.addEventListener('visibilitychange',()=>{if(document.hidden){clearTimeout(etaTimer);etaCtl?.abort();etaToken++;etaBusy=false;}else if(enabled)resumeBus();});window.addEventListener('offline',()=>{if(enabled){stopETA();message('目前沒有網絡','恢復連線後會重新取得巴士資料。',true);}});window.addEventListener('online',()=>{if(enabled){if(Object.values(statuses).includes('error'))loadCatalog(true);if(selectedStop)loadETA(true);}});setInterval(()=>{if(enabled&&!document.hidden&&!document.documentElement.hasAttribute('data-motion'))renderETA();},1000);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelLocation();clearTimeout(etaTimer);etaCtl?.abort();etaToken++;etaBusy=false;}else if(enabled)resumeBus();});window.addEventListener('offline',()=>{if(enabled){stopETA();message('目前沒有網絡','恢復連線後會重新取得巴士資料。',true);}});window.addEventListener('online',()=>{if(enabled){if(Object.values(statuses).includes('error'))loadCatalog(true);if(selectedStop)loadETA(true);}});setInterval(()=>{if(enabled&&!document.hidden&&!document.documentElement.hasAttribute('data-motion'))renderETA();},1000);
  $('busOpenSearchIcon').innerHTML=icon('search');$('busOpenRoutes').onclick=()=>{$('busRouteSearch').value='';coFilter='all';renderFilters();openRouteDialog();};$('busRouteSearch').addEventListener('compositionend',refreshRouteSearch);
  renderFilters();regroup();renderFavorites();placeholder();
 })();
